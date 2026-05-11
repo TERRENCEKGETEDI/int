@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <th:block layout:fragment="styles">
+        <!-- Reusing Dashboard CSS as per React import -->
+        <link rel="stylesheet" th:href="@{/css/Dashboard.css}">
+        <style>
+            .password-strength { margin-top: 10px; font-size: 0.85rem; }
+            .strength-indicator { font-weight: bold; margin-bottom: 5px; text-transform: capitalize; }
+            .strength-indicator.weak { color: #dc2626; }
+            .strength-indicator.medium { color: #d97706; }
+            .strength-indicator.strong { color: #16a34a; }
+            .password-requirements { list-style: none; padding: 0; }
+            .requirement { color: #dc2626; }
+            .requirement.met { color: #16a34a; }
+            .error-message { color: #dc2626; font-size: 0.8rem; margin-top: 4px; display: block; }
+            input.error { border-color: #dc2626; }
+        </style>
+    </th:block>
+</head>
+<body>
+<div layout:fragment="content">
+    <main class="dashboard-content">
+        <div class="dashboard-header">
+            <h1>My Profile</h1>
+            <p>Update your personal information and password</p>
+        </div>
+
+        <div class="dashboard-section">
+            <div class="form-container">
+                <!-- Spring MVC Form -->
+                <form th:action="@{/profile/update}" method="post" id="profileForm" class="profile-form">
+
+                    <!-- Success/Error Alerts -->
+                    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+                    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+                    <div id="clientMessage" class="alert" style="display:none;"></div>
+
+                    <div class="form-group">
+                        <label for="fullName">Full Name *</label>
+                        <input
+                                type="text"
+                                id="fullName"
+                                name="fullName"
+                                th:value="${user.full_name}"
+                                required
+                        />
+                        <span id="fullNameError" class="error-message"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="currentPassword">Current Password</label>
+                        <input
+                                type="password"
+                                id="currentPassword"
+                                name="currentPassword"
+                                placeholder="Enter current password to change it"
+                        />
+                        <span id="currentPasswordError" class="error-message"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newPassword">New Password</label>
+                        <input
+                                type="password"
+                                id="newPassword"
+                                name="newPassword"
+                                placeholder="Leave blank to keep current password"
+                        />
+                        <div id="passwordStrengthContainer" style="display:none;">
+                            <div class="password-strength">
+                                <div id="strengthIndicator" class="strength-indicator"></div>
+                                <ul id="passwordRequirements" class="password-requirements"></ul>
+                            </div>
+                        </div>
+                        <span id="newPasswordError" class="error-message"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm New Password</label>
+                        <input
+                                type="password"
+                                id="confirmPassword"
+                                name="confirmPassword"
+                                placeholder="Confirm new password"
+                        />
+                        <span id="confirmPasswordError" class="error-message"></span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="submitBtn" class="btn btn-primary">
+                            Update Profile
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Client-side Logic (Validation, Strength Meter, Confirmation) -->
+    <script th:inline="javascript">
+        const profileForm = document.getElementById('profileForm');
+        const newPasswordInput = document.getElementById('newPassword');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+        const strengthContainer = document.getElementById('passwordStrengthContainer');
+        const strengthIndicator = document.getElementById('strengthIndicator');
+        const requirementsList = document.getElementById('passwordRequirements');
+        const initialFullName = /*[[${user.full_name}]]*/ '';
+
+        function validatePassword(password) {
+            const errors = [];
+            if (password.length < 8) errors.push('At least 8 characters');
+            if (!/(?=.*[a-z])/.test(password)) errors.push('One lowercase letter');
+            if (!/(?=.*[A-Z])/.test(password)) errors.push('One uppercase letter');
+            if (!/(?=.*\d)/.test(password)) errors.push('One number');
+            return errors;
+        }
+
+        function updateStrengthMeter() {
+            const val = newPasswordInput.value;
+            if (!val) {
+                strengthContainer.style.display = 'none';
+                return;
+            }
+            strengthContainer.style.display = 'block';
+            const errors = validatePassword(val);
+
+            // Strength Label
+            let strength = 'strong';
+            if (errors.length > 2) strength = 'weak';
+            else if (errors.length > 0) strength = 'medium';
+
+            strengthIndicator.innerText = `Password strength: ${strength}`;
+            strengthIndicator.className = `strength-indicator ${strength}`;
+
+            // Requirements List
+            requirementsList.innerHTML = '';
+            if (errors.length === 0) {
+                requirementsList.innerHTML = '<li class="requirement met">✓ All requirements met</li>';
+            } else {
+                errors.forEach(err => {
+                    const li = document.createElement('li');
+                    li.className = 'requirement';
+                    li.innerText = `✗ ${err}`;
+                    requirementsList.appendChild(li);
+                });
+            }
+        }
+
+        newPasswordInput.addEventListener('input', updateStrengthMeter);
+
+        profileForm.addEventListener('submit', function(e) {
+            const fullName = document.getElementById('fullName').value.trim();
+            const currentPw = document.getElementById('currentPassword').value;
+            const newPw = newPasswordInput.value;
+            const confirmPw = confirmPasswordInput.value;
+
+            let hasErrors = false;
+
+            // Reset UI
+            document.querySelectorAll('.error-message').forEach(el => el.innerText = '');
+            document.querySelectorAll('input').forEach(el => el.classList.remove('error'));
+
+            if (!fullName) {
+                document.getElementById('fullNameError').innerText = 'Full name is required';
+                document.getElementById('fullName').classList.add('error');
+                hasErrors = true;
+            }
+
+            if (newPw) {
+                if (!currentPw) {
+                    document.getElementById('currentPasswordError').innerText = 'Current password is required to change password';
+                    document.getElementById('currentPassword').classList.add('error');
+                    hasErrors = true;
+                }
+                if (validatePassword(newPw).length > 0) {
+                    document.getElementById('newPasswordError').innerText = 'Password does not meet requirements';
+                    hasErrors = true;
+                }
+                if (newPw !== confirmPw) {
+                    document.getElementById('confirmPasswordError').innerText = 'Passwords do not match';
+                    confirmPasswordInput.classList.add('error');
+                    hasErrors = true;
+                }
+            }
+
+            if (hasErrors) {
+                e.preventDefault();
+                return;
+            }
+
+            // Confirmation logic
+            const hasChanges = fullName !== initialFullName || newPw;
+            if (hasChanges) {
+                const confirmed = window.confirm('Are you sure you want to update your profile? This action cannot be undone.');
+                if (!confirmed) {
+                    e.preventDefault();
+                    return;
+                }
+            }
+
+            document.getElementById('submitBtn').innerText = 'Updating...';
+            document.getElementById('submitBtn').disabled = true;
+        });
+    </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <th:block layout:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/Dashboard.css}">
+        <style>
+            .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+            .modal-overlay.active { display: flex; }
+            .modal-content { background: white; padding: 2rem; border-radius: 12px; max-width: 500px; width: 90%; max-height: 90vh; overflow: auto; }
+
+            /* Star Rating Styles */
+            .star-btn { font-size: 2rem; background: none; border: none; cursor: pointer; color: #ccc; transition: color 0.2s; }
+            .star-btn.active { color: #ffd700; }
+
+            /* Timeline Styles */
+            .timeline-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 1rem; }
+
+            .proof-preview-container { margin-bottom: 1rem; border: 1px solid #e5e7eb; padding: 0.5rem; border-radius: 4px; display: none; }
+            .proof-preview-img { max-width: 100px; max-height: 100px; border-radius: 4px; }
+        </style>
+    </th:block>
+</head>
+<body>
+<div layout:fragment="content">
+    <main class="dashboard-content">
+        <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 2rem;">
+            <h1>Complaint Details</h1>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <button class="btn btn-primary" onclick="toggleModal('paymentModal', true)" style="background: #059669; border: none; padding: 0.5rem 1rem; color: white; border-radius: 6px; cursor: pointer;">
+                    💰 Make Payment / Donate
+                </button>
+                <button class="btn btn-secondary" onclick="toggleModal('historyModal', true)" style="background: #6b7280; border: none; padding: 0.5rem 1rem; color: white; border-radius: 6px; cursor: pointer;">
+                    📜 View History
+                </button>
+                <a th:href="@{/resident/my-complaints}" class="btn btn-secondary" style="text-decoration: none; padding: 0.5rem 1rem; border: 1px solid #ccc; border-radius: 6px; color: #333;">
+                    ← Back
+                </a>
+            </div>
+        </div>
+
+        <div class="detail-card" th:if="${complaint != null}" style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <div class="detail-header" style="display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding-bottom: 1rem; margin-bottom: 1.5rem;">
+                <h2 th:text="${complaint.title}" style="margin: 0;">Complaint Title</h2>
+                <div>
+                    <span th:class="'badge ' +
+                        (${complaint.status == 'pending'} ? 'badge-warning' :
+                        (${complaint.status == 'in-progress'} ? 'badge-info' :
+                        (${complaint.status == 'resolved'} ? 'badge-success' :
+                        (${complaint.status == 'rejected'} ? 'badge-danger' : 'badge-secondary'))))"
+                          style="font-size: 1rem; padding: 0.5rem 1rem;"
+                          th:text="'Status: ' + ${complaint.status}">
+                        Status
+                    </span>
+                </div>
+            </div>
+
+            <div class="detail-body" style="display: grid; gap: 1rem;">
+                <div class="detail-row">
+                    <strong class="detail-label">Complaint ID:</strong>
+                    <span class="detail-value" th:text="'#' + ${complaint.complaintId}">#1</span>
+                </div>
+                <div class="detail-row">
+                    <strong class="detail-label">Category:</strong>
+                    <span class="detail-value" th:text="${complaint.category != null ? complaint.category.name : 'N/A'}">Category</span>
+                </div>
+                <div class="detail-row">
+                    <strong class="detail-label">Location:</strong>
+                    <span class="detail-value" th:text="${complaint.location}">Location</span>
+                </div>
+                <div class="detail-row">
+                    <strong class="detail-label">Priority:</strong>
+                    <span class="detail-value" style="text-transform: capitalize;" th:text="${complaint.priority ?: 'Normal'}">Normal</span>
+                </div>
+
+                <div class="detail-row" style="margin-top: 1rem;">
+                    <strong class="detail-label" style="display: block; margin-bottom: 0.5rem;">Description:</strong>
+                    <div class="detail-value" style="background: #f9fafb; padding: 1rem; border-radius: 6px;" th:text="${complaint.description}">Description</div>
+                </div>
+
+                <div class="detail-row" style="margin-top: 1rem;">
+                    <strong class="detail-label">Submitted On:</strong>
+                    <span class="detail-value" th:text="${complaint.submissionDate != null ? #temporals.format(complaint.submissionDate, 'MMM dd, yyyy, hh:mm a') : 'N/A'}">Date</span>
+                </div>
+
+                <div th:if="${complaint.providerId != null}" class="detail-row">
+                    <strong class="detail-label">Assigned Provider ID:</strong>
+                    <span class="detail-value" th:text="'#' + ${complaint.providerId}">#ID</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-section" style="margin-top: 2rem; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <h2 style="border-bottom: 1px solid #eee; padding-bottom: 1rem; margin-bottom: 1.5rem;">Status Timeline</h2>
+            <div style="padding: 1rem 0;">
+                <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                    <span class="timeline-dot" style="background: #22c55e;"></span>
+                    <span th:text="'Submitted - ' + (${complaint.submissionDate != null} ? ${#temporals.format(complaint.submissionDate, 'MMM dd, yyyy')} : 'N/A')">Date</span>
+                </div>
+                <div th:if="${complaint.status != 'pending'}" style="display: flex; align-items: center; margin-bottom: 1rem;">
+                    <span class="timeline-dot" style="background: #3b82f6;"></span>
+                    <span>In Progress</span>
+                </div>
+                <div th:if="${complaint.status == 'resolved' or complaint.status == 'closed'}" style="display: flex; align-items: center;">
+                    <span class="timeline-dot" style="background: #22c55e;"></span>
+                    <span>Resolved</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="paymentModal" class="modal-overlay">
+            <div class="modal-content">
+                <h2 style="margin-bottom: 1.5rem;">Make Payment / Donate</h2>
+                <form th:action="@{/resident/payments/create}" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="complaint_id" th:value="${complaint.complaintId}">
+
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Payment Type</label>
+                        <select name="paymentType" style="width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px;">
+                            <option value="donation">Donation</option>
+                            <option value="payment">Service Payment</option>
+                            <option value="fee">Processing Fee</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Amount (R)</label>
+                        <input type="number" name="amount" step="0.01" min="0" required placeholder="Enter amount" style="width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Description</label>
+                        <textarea name="description" placeholder="Payment description or notes" rows="3" style="width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px;"></textarea>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                        <button type="submit" class="btn-submit" style="background: #667eea; color: white; padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer;">Submit Payment</button>
+                        <button type="button" class="btn btn-secondary" onclick="toggleModal('paymentModal', false)" style="background: #e5e7eb; padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer;">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="historyModal" class="modal-overlay">
+            <div class="modal-content" style="max-width: 600px;">
+                <h2 style="margin-bottom: 1.5rem;">Complaint History</h2>
+                <div th:if="${#lists.isEmpty(history)}" class="empty-state">
+                    <p>No extended history records found.</p>
+                </div>
+                <div th:if="${not #lists.isEmpty(history)}" style="max-height: 400px; overflow-y: auto;">
+                    <div th:each="entry : ${history}" style="border-bottom: 1px solid #eee; padding: 1rem 0;">
+                        <div style="display: flex; justify-content: space-between; font-weight: 600;">
+                            <span th:text="${entry.status}">Status</span>
+                            <span th:text="${#temporals.format(entry.changedAt, 'dd MMM yyyy')}">Date</span>
+                        </div>
+                        <p th:text="${entry.notes}" style="font-size: 0.9rem; color: #666; margin-top: 0.5rem;"></p>
+                    </div>
+                </div>
+                <div style="margin-top: 1.5rem; text-align: right;">
+                    <button class="btn btn-secondary" onclick="toggleModal('historyModal', false)" style="background: #e5e7eb; padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer;">Close</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleModal(id, show) {
+            const modal = document.getElementById(id);
+            if (show) {
+                modal.classList.add('active');
+            } else {
+                modal.classList.remove('active');
+            }
+        }
+    </script>
+</div>
+</body>
+</html>

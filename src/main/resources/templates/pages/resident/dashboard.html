@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <th:block layout:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/Dashboard.css}">
+    </th:block>
+</head>
+<body>
+<div layout:fragment="content">
+    <main class="dashboard-content">
+        <div class="dashboard-header">
+            <h1 th:text="'Welcome, ' + ${user.full_name}">Welcome, Resident</h1>
+            <p>Track and manage your municipal complaints</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon icon-orange">📋</div>
+                <div class="stat-info">
+                    <span class="stat-value" th:text="${stats.total}">0</span>
+                    <span class="stat-label">Total Complaints</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon icon-slate">⏳</div>
+                <div class="stat-info">
+                    <span class="stat-value" th:text="${stats.pending}">0</span>
+                    <span class="stat-label">Pending</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon icon-blue">🔄</div>
+                <div class="stat-info">
+                    <span class="stat-value" th:text="${stats.inProgress}">0</span>
+                    <span class="stat-label">In Progress</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon icon-green">✅</div>
+                <div class="stat-info">
+                    <span class="stat-value" th:text="${stats.resolved}">0</span>
+                    <span class="stat-label">Resolved</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-actions">
+            <a th:href="@{/resident/submit-complaint}" class="btn btn-blue">
+                <span style="margin-right: 5px; font-weight: normal;">➕</span> Submit New Complaint
+            </a>
+            <a th:href="@{/resident/my-complaints}" class="btn btn-slate">
+                <span style="margin-right: 5px; font-weight: normal;">📋</span> View All Complaints
+            </a>
+        </div>
+
+        <div class="dashboard-section table-card">
+            <h2>Recent Complaints</h2>
+
+            <div th:if="${#lists.isEmpty(recentComplaints)}" class="empty-state">
+                <p>No complaints yet. Submit your first complaint!</p>
+                <br>
+                <a th:href="@{/resident/submit-complaint}" class="btn btn-blue" style="text-decoration: none;">
+                    Submit Complaint
+                </a>
+            </div>
+
+            <div th:if="${not #lists.isEmpty(recentComplaints)}" class="complaints-table-container">
+                <table class="modern-table">
+                    <thead>
+                    <tr>
+                        <th>TITLE</th>
+                        <th>CATEGORY</th>
+                        <th>STATUS</th>
+                        <th>DATE</th>
+                        <th>ACTION</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="complaint : ${recentComplaints}">
+                        <td th:text="${complaint.title}">Complaint Title</td>
+
+                        <td th:text="${complaint.category != null ? complaint.category.name : 'N/A'}">Category</td>
+
+                        <td>
+                            <span th:class="'badge ' +
+                                (${complaint.status == 'pending' || complaint.status == 'Pending'} ? 'badge-warning' :
+                                (${complaint.status == 'in-progress' || complaint.status == 'In-Progress'} ? 'badge-info' :
+                                (${complaint.status == 'resolved' || complaint.status == 'Resolved'} ? 'badge-success' :
+                                (${complaint.status == 'closed' || complaint.status == 'Closed'} ? 'badge-secondary' :
+                                (${complaint.status == 'rejected' || complaint.status == 'Rejected'} ? 'badge-danger' : 'badge-secondary')))))"
+                                  th:text="${#strings.capitalize(complaint.status)}">
+                                status
+                            </span>
+                        </td>
+                        <td th:text="${complaint.submissionDate != null ? #temporals.format(complaint.submissionDate, 'M/d/yyyy') : 'N/A'}">Date</td>
+                        <td>
+                            <a th:href="@{/resident/complaints/{id}(id=${complaint.complaintId})}" class="action-link">
+                                View
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

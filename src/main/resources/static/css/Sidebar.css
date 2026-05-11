@@ -1,0 +1,180 @@
+/* src/main/resources/static/css/Sidebar.css */
+
+.sidebar {
+    width: 260px;
+    background: #1c2130; /* Dark navy from your image */
+    color: #8b95a5;
+    display: flex;
+    flex-direction: column;
+    /* Ensures it spans the full height and doesn't get cut off */
+    min-height: 100vh;
+    border-right: 1px solid #141924;
+    transition: width 0.3s ease; /* Smooth animation when resizing */
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* --- Profile Section --- */
+.sidebar-header {
+    padding: 2rem 1.5rem;
+    border-bottom: 1px solid #283042;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.user-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7663e8, #5c4ce3); /* Matches your purple gradient */
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.2rem;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+    white-space: nowrap; /* Prevents text from wrapping when collapsing */
+}
+
+.user-name {
+    color: #e2e8f0;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.user-role {
+    color: #635bff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: rgba(99, 91, 255, 0.15); /* Slight purple pill background */
+    padding: 3px 10px;
+    border-radius: 12px;
+    width: fit-content;
+    margin-top: 4px;
+    text-transform: capitalize;
+}
+
+/* --- Navigation Links --- */
+.sidebar-nav {
+    padding: 1.5rem 0;
+    flex-grow: 1;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    padding: 12px 1.5rem;
+    color: #8b95a5;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    gap: 15px;
+    border-left: 4px solid transparent; /* Invisible border to keep text aligned */
+    white-space: nowrap;
+}
+
+.link-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    width: 24px;
+    text-align: center;
+}
+
+.link-label {
+    font-size: 0.95rem;
+}
+
+.sidebar-link:hover {
+    background: #232a3d;
+    color: #b1b9c9;
+}
+
+/* The Active State from your image */
+.sidebar-link.active {
+    background: #262c45;
+    color: #635bff;
+    border-left: 4px solid #635bff; /* The purple left highlight */
+}
+
+/* --- Footer --- */
+.sidebar-footer {
+    padding: 1.5rem;
+    border-top: 1px solid #283042;
+    white-space: nowrap;
+}
+
+.app-version {
+    color: #475569;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.app-version::before {
+    content: "";
+    display: block;
+    width: 8px;
+    height: 8px;
+    background-color: #10b981; /* The green dot from your image */
+    border-radius: 50%;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN (SMALL SCREENS)
+   ========================================== */
+@media (max-width: 900px) {
+    /* 1. Shrink the sidebar width */
+    .sidebar {
+        width: 80px;
+    }
+
+    /* 2. Hide the text elements */
+    .user-details,
+    .link-label {
+        display: none;
+    }
+
+    /* 3. Center the Avatar */
+    .sidebar-header {
+        padding: 2rem 0;
+        display: flex;
+        justify-content: center;
+    }
+    .user-info {
+        justify-content: center;
+    }
+
+    /* 4. Center the Icons */
+    .sidebar-link {
+        padding: 15px 0;
+        justify-content: center;
+    }
+
+    /* Ensure the active border stays on the left edge even when centered */
+    .sidebar-link.active {
+        border-left: 4px solid #635bff;
+    }
+
+    /* 5. Handle the footer text */
+    .sidebar-footer {
+        padding: 1.5rem 0;
+        display: flex;
+        justify-content: center;
+    }
+
+    /* Hide the "MRMS v1.0" text, but keep the green dot visible */
+    .app-version {
+        font-size: 0;
+    }
+}

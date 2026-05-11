@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <th:block layout:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/Dashboard.css}">
+        <style>
+            .filter-tabs .active {
+                background: #667eea !important;
+                color: white !important;
+            }
+            .search-input {
+                padding: 0.75rem 1rem;
+                border: 2px solid #e5e7eb;
+                border-radius: 8px;
+                flex: 1;
+                min-width: 200px;
+                outline: none;
+                transition: border-color 0.2s;
+            }
+            .search-input:focus { border-color: #667eea; }
+            .internal-notes-cell { max-width: 150px; }
+            .internal-notes-badge {
+                display: inline-block;
+                padding: 2px 8px;
+                background-color: #f3f4f6;
+                border: 1px solid #e5e7eb;
+                border-radius: 4px;
+                font-size: 0.8rem;
+                color: #4b5563;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 100%;
+            }
+            .no-notes { color: #9ca3af; }
+        </style>
+    </th:block>
+</head>
+<body>
+<div layout:fragment="content">
+    <main class="dashboard-content">
+        <div class="page-header">
+            <h1>All Complaints</h1>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+            <form th:action="@{/supervisor/complaints}" method="GET" style="display: flex; flex: 1; gap: 1rem;">
+                <input type="hidden" name="filter" th:value="${currentFilter ?: 'all'}">
+                <input
+                        type="text"
+                        name="search"
+                        placeholder="Search complaints by title or location..."
+                        th:value="${searchTerm}"
+                        class="search-input"
+                />
+                <button type="submit" class="btn btn-primary">Search</button>
+                <a th:href="@{/supervisor/complaints(filter=${currentFilter})}" class="btn btn-secondary" style="text-decoration: none;">Clear Search</a>
+            </form>
+        </div>
+
+        <div class="filter-tabs" style="margin-bottom: 1.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <a th:each="statusOpt : ${ {'all', 'unassigned', 'pending', 'in-progress', 'resolved', 'rejected'} }"
+               th:href="@{/supervisor/complaints(filter=${statusOpt}, search=${searchTerm})}"
+               th:text="${statusOpt == 'all' ? 'All' : #strings.capitalize(statusOpt).replace('-', ' ')}"
+               th:class="'btn ' + (${currentFilter == statusOpt || (currentFilter == null && statusOpt == 'all')} ? 'active' : '')"
+               style="padding: 0.5rem 1rem; border-radius: 20px; background: #e5e7eb; color: #555; text-decoration: none; font-weight: 500;">
+            </a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(complaints)}" class="empty-state">
+            <p>No complaints found matching your criteria.</p>
+        </div>
+
+        <div th:if="${not #lists.isEmpty(complaints)}" class="dashboard-section">
+            <div class="complaints-table">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th>Provider</th>
+                        <th>Status</th>
+                        <th>Internal Notes</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="complaint : ${complaints}">
+                        <td th:text="${complaint.title}">Title</td>
+
+                        <td th:text="${complaint.category != null ? complaint.category.name : 'N/A'}">Category</td>
+
+                        <td th:text="${complaint.location}">Location</td>
+
+                        <td>
+                            <span th:if="${complaint.providerId == null}" style="color: #dc2626; font-size: 0.85em; font-weight: bold;">Unassigned</span>
+                            <span th:if="${complaint.providerId != null}" th:text="'ID #' + ${complaint.providerId}">Provider</span>
+                        </td>
+
+                        <td>
+                                <span th:class="'badge ' +
+                                    (${complaint.status == 'pending'} ? 'badge-warning' :
+                                    (${complaint.status == 'in-progress'} ? 'badge-info' :
+                                    (${complaint.status == 'resolved'} ? 'badge-success' :
+                                    (${complaint.status == 'rejected'} ? 'badge-danger' : 'badge-secondary'))))"
+                                      th:text="${complaint.status}">
+                                    status
+                                </span>
+                        </td>
+                        <td class="internal-notes-cell">
+                                <span th:if="${complaint.internalNotes != null}"
+                                      class="internal-notes-badge"
+                                      th:title="${complaint.internalNotes}"
+                                      th:text="${complaint.internalNotes}">Notes</span>
+                            <span th:unless="${complaint.internalNotes != null}" class="no-notes">-</span>
+                        </td>
+                        <td th:text="${complaint.submissionDate != null ? #temporals.format(complaint.submissionDate, 'dd/MM/yyyy') : 'N/A'}">Date</td>
+                        <td>
+                            <a th:href="@{/supervisor/assign/{id}(id=${complaint.complaintId})}"
+                               class="btn-link"
+                               th:text="${complaint.providerId != null ? 'Reassign' : 'Assign'}">
+                                Assign
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

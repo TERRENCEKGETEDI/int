@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+  <th:block layout:fragment="styles">
+    <link rel="stylesheet" th:href="@{/css/Dashboard.css}">
+  </th:block>
+</head>
+<body>
+<div layout:fragment="content">
+  <main class="dashboard-content">
+    <div class="page-header">
+      <h1>Update Complaint Status</h1>
+      <a th:href="@{/provider/complaints}" class="btn btn-secondary" style="text-decoration: none;">
+        ← Back to Assigned Complaints
+      </a>
+    </div>
+
+    <th:block th:if="${complaint != null}">
+      <div class="detail-card" style="margin-bottom: 2rem;">
+        <div class="detail-header">
+          <h2 th:text="${complaint.title}">Complaint Title</h2>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <span th:class="'badge ' +
+                            (${complaint.status == 'pending'} ? 'badge-warning' :
+                            (${complaint.status == 'in-progress'} ? 'badge-info' :
+                            (${complaint.status == 'resolved'} ? 'badge-success' :
+                            (${complaint.status == 'rejected'} ? 'badge-danger' : 'badge-secondary'))))"
+                              style="font-size: 1rem; padding: 0.5rem 1rem;"
+                              th:text="'Status: ' + ${complaint.status}">
+                            Status
+                        </span>
+          </div>
+        </div>
+
+        <div class="detail-body">
+          <div class="detail-row">
+            <span class="detail-label">Category</span>
+            <span class="detail-value" th:text="${complaint.category != null ? complaint.category.name : 'N/A'}">Category</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Location</span>
+            <span class="detail-value" th:text="${complaint.location}">Location</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Description</span>
+            <span class="detail-value" th:text="${complaint.description}">Description</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Internal Notes</span>
+            <span class="detail-value" th:text="${complaint.internalNotes ?: '-'}">-</span>
+          </div>
+
+        </div>
+      </div>
+
+      <form th:action="@{/provider/complaints/update-status/{id}(id=${complaint.complaintId})}" method="POST" class="form-card">
+        <h3 style="margin-bottom: 1.5rem;">Update Status</h3>
+
+        <div class="form-group">
+          <label for="status">New Status</label>
+          <select id="status" name="status" required>
+            <option value="pending" th:selected="${complaint.status == 'pending'}">Pending</option>
+            <option value="in-progress" th:selected="${complaint.status == 'in-progress'}">In Progress</option>
+            <option value="resolved" th:selected="${complaint.status == 'resolved'}">Resolved</option>
+            <option value="rejected" th:selected="${complaint.status == 'rejected'}">Rejected</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="notes">Notes / Comments</label>
+          <textarea
+                  id="notes"
+                  name="notes"
+                  placeholder="Add notes about the work done or reason for status change..."
+                  rows="5"
+          ></textarea>
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+          <button type="submit" class="btn-submit">
+            Update Status
+          </button>
+          <a th:href="@{/provider/complaints}" class="btn btn-secondary"
+             style="padding: 0.875rem 1.5rem; border-radius: 8px; text-decoration: none;">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </th:block>
+
+    <th:block th:unless="${complaint != null}">
+      <div class="form-card" style="max-width: 600px; margin: 2rem auto; padding: 2rem; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <h2 style="margin-bottom: 1rem; color: #374151;">Select a Task to Update</h2>
+        <p style="color: #6b7280; margin-bottom: 1.5rem;">You clicked 'Update Status' from the sidebar. Please select which specific task you would like to update from the list below.</p>
+
+        <div th:if="${#lists.isEmpty(activeTasks)}" class="empty-state">
+          <p>You currently have no assigned tasks to update.</p>
+        </div>
+
+        <form th:if="${not #lists.isEmpty(activeTasks)}" action="#" onsubmit="window.location.href='/provider/update-status/' + document.getElementById('taskSelect').value; return false;">
+          <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label for="taskSelect" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Your Assigned Tasks</label>
+            <select id="taskSelect" required style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px;">
+              <option value="">-- Choose a task --</option>
+              <option th:each="task : ${activeTasks}"
+                      th:value="${task.complaintId}"
+                      th:text="${task.title + ' (Status: ' + task.status + ')'}">
+              </option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="background: #667eea; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 6px; cursor: pointer; width: 100%; font-size: 1rem;">
+            Proceed to Update Form
+          </button>
+        </form>
+      </div>
+    </th:block>
+  </main>
+</div>
+</body>
+</html>

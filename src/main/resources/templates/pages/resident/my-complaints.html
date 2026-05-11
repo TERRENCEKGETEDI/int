@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <th:block layout:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/Dashboard.css}">
+        <style>
+            .filter-tabs .active {
+                background: #667eea !important;
+                color: white !important;
+            }
+        </style>
+    </th:block>
+</head>
+<body>
+<div layout:fragment="content">
+    <main class="dashboard-content">
+        <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h1>My Complaints</h1>
+            <a th:href="@{/resident/submit-complaint}" class="btn btn-primary" style="text-decoration: none;">
+                ➕ Submit New Complaint
+            </a>
+        </div>
+
+        <div class="filter-tabs" style="margin-bottom: 1.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <a th:each="statusOpt : ${ {'all', 'pending', 'in-progress', 'resolved', 'rejected'} }"
+               th:href="@{/resident/my-complaints(status=${statusOpt})}"
+               th:text="${statusOpt == 'all' ? 'All' : #strings.capitalize(statusOpt).replace('-', ' ')}"
+               th:class="'btn ' + (${currentFilter == statusOpt || (currentFilter == null && statusOpt == 'all')} ? 'active' : '')"
+               style="padding: 0.5rem 1rem; border-radius: 20px; background: #e5e7eb; color: #555; text-decoration: none; font-weight: 500; text-transform: capitalize;">
+            </a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(complaints)}" class="empty-state">
+            <p>No complaints found for this filter.</p>
+            <a th:href="@{/resident/submit-complaint}" class="btn btn-primary" style="text-decoration: none; margin-top: 10px; display: inline-block;">
+                Submit Your First Complaint
+            </a>
+        </div>
+
+        <div th:if="${not #lists.isEmpty(complaints)}" class="dashboard-section">
+            <div class="complaints-table">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                    <tr style="border-bottom: 2px solid #eee;">
+                        <th style="padding: 10px;">Title</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="complaint : ${complaints}" style="border-bottom: 1px solid #eee;">
+                        <td th:text="${complaint.title}" style="padding: 10px;">Complaint Title</td>
+
+                        <td th:text="${complaint.category != null ? complaint.category.name : 'N/A'}">Category</td>
+
+                        <td th:text="${complaint.location}">Location</td>
+                        <td>
+                            <span th:class="'badge ' +
+                                    (${complaint.status == 'pending'} ? 'badge-warning' :
+                                    (${complaint.status == 'in-progress'} ? 'badge-info' :
+                                    (${complaint.status == 'resolved'} ? 'badge-success' :
+                                    (${complaint.status == 'closed'} ? 'badge-secondary' :
+                                    (${complaint.status == 'rejected'} ? 'badge-danger' : 'badge-secondary')))))"
+                                  th:text="${complaint.status}">
+                                    status
+                                </span>
+                        </td>
+                        <td th:text="${complaint.submissionDate != null ? #temporals.format(complaint.submissionDate, 'dd/MM/yyyy') : 'N/A'}">Date</td>
+                        <td>
+                            <a th:href="@{/resident/complaints/{id}(id=${complaint.complaintId})}" class="btn-link" style="background: #667eea; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 0.85em;">
+                                View Details
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

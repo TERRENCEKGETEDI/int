@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <th:block layout:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/Dashboard.css}">
+    </th:block>
+</head>
+<body>
+<div layout:fragment="content">
+    <main class="dashboard-content">
+        <div class="dashboard-header">
+            <h1 th:text="'Welcome, ' + ${user.full_name}">Welcome, Finance Officer</h1>
+            <p>Manage payments and track budgets</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon icon-orange">💰</div>
+                <div class="stat-info">
+                    <span class="stat-value" th:text="${'R ' + #numbers.formatDecimal(stats.totalAmount, 1, 'COMMA', 2, 'POINT')}">R 0,00</span>
+                    <span class="stat-label">Total Amount</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon icon-purple">📋</div>
+                <div class="stat-info">
+                    <span class="stat-value" th:text="${stats.totalPayments}">0</span>
+                    <span class="stat-label">Total Payments</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon icon-slate">⏳</div>
+                <div class="stat-info">
+                    <span class="stat-value" th:text="${stats.pendingCount}">0</span>
+                    <span class="stat-label">Pending</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon icon-green">✅</div>
+                <div class="stat-info">
+                    <span class="stat-value" th:text="${stats.approvedCount}">0</span>
+                    <span class="stat-label">Approved</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-actions">
+            <a th:href="@{/finance/payments}" class="btn btn-blue">
+                <span style="margin-right: 5px;">💳</span> Manage Payments
+            </a>
+            <a th:href="@{/finance/budget}" class="btn btn-slate">
+                <span style="margin-right: 5px;">📊</span> Budget Overview
+            </a>
+        </div>
+
+        <div class="dashboard-section table-card">
+            <h2>Recent Payments</h2>
+
+            <div th:if="${#lists.isEmpty(recentPayments)}" class="empty-state">
+                <p>No payments yet.</p>
+            </div>
+
+            <div th:if="${not #lists.isEmpty(recentPayments)}" class="complaints-table-container">
+                <table class="modern-table">
+                    <thead>
+                    <tr>
+                        <th>COMPLAINT</th>
+                        <th>AMOUNT</th>
+                        <th>STATUS</th>
+                        <th>DATE</th>
+                        <th>ACTION</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="payment : ${recentPayments}">
+                        <td th:text="${payment.complaintTitle}">Complaint Title</td>
+
+                        <td th:text="${'R ' + #numbers.formatDecimal(payment.amount, 1, 'COMMA', 2, 'POINT')}">R 0,00</td>
+
+                        <td>
+                            <span th:class="'badge ' +
+                                (${payment.status == 'pending' || payment.status == 'Pending'} ? 'badge-warning' :
+                                (${payment.status == 'approved' || payment.status == 'Approved'} ? 'badge-success' :
+                                (${payment.status == 'rejected' || payment.status == 'Rejected'} ? 'badge-danger' : 'badge-secondary')))"
+                                  th:text="${#strings.capitalize(payment.status)}">
+                                Status
+                            </span>
+                        </td>
+
+                        <td th:text="${payment.paymentDate != null ? #temporals.format(payment.paymentDate, 'M/d/yyyy') : 'N/A'}">Date</td>
+
+                        <td>
+                            <a th:href="@{/finance/payments(id=${payment.paymentId})}" class="action-link">View</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

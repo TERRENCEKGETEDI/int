@@ -1,0 +1,372 @@
+/* =========================================
+   ADMIN DASHBOARD MAIN CONTENT STYLES
+   ========================================= */
+
+.dashboard-content {
+    padding: 2.5rem;
+    background-color: #f8fafc; /* Light grey background */
+    min-height: 100vh;
+}
+
+/* Header */
+.dashboard-header {
+    margin-bottom: 2rem;
+}
+
+.dashboard-header h1 {
+    font-size: 1.8rem;
+    color: #1f2937;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.dashboard-header p {
+    color: #6b7280;
+    font-size: 0.95rem;
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.stat-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    border: 1px solid #f1f5f9;
+}
+
+/* Icon Backgrounds */
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+}
+
+.icon-orange { background-color: #ffedd5; color: #ea580c; } /* Clipboard */
+.icon-purple { background-color: #f3e8ff; color: #9333ea; } /* Users */
+.icon-yellow { background-color: #fef08a; color: #ca8a04; } /* Folder */
+.icon-green  { background-color: #dcfce7; color: #16a34a; } /* Checkmark */
+
+.stat-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+
+/* Action Buttons Row */
+.dashboard-actions {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+}
+
+.btn {
+    padding: 0.6rem 1.25rem;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.btn:hover { opacity: 0.9; }
+
+.btn-blue {
+    background-color: #007bff;
+    color: white;
+}
+
+.btn-slate {
+    background-color: #6b7280;
+    color: white;
+}
+
+/* Table Card Section */
+.table-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    border: 1px solid #f1f5f9;
+}
+
+.table-card h2 {
+    font-size: 1.25rem;
+    color: #1f2937;
+    margin-bottom: 1.5rem;
+    font-weight: 600;
+}
+
+/* Modern Table */
+.modern-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.modern-table th {
+    text-align: left;
+    padding: 1rem;
+    background-color: #f8fafc;
+    color: #64748b;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.modern-table td {
+    padding: 1.25rem 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+    font-size: 0.95rem;
+}
+
+.modern-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Soft Badges */
+.badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.badge-info { background-color: #e0f2fe; color: #0369a1; }    /* In-Progress */
+.badge-success { background-color: #dcfce7; color: #15803d; } /* Resolved */
+.badge-warning { background-color: #fef08a; color: #a16207; } /* Pending */
+.badge-danger { background-color: #fee2e2; color: #b91c1c; }  /* Rejected */
+
+
+
+/* =========================================
+   FOOTER STYLING (For Dashboard Pages)
+   ========================================= */
+.footer {
+    background-color: #1e293b; /* Deep slate background */
+    color: #94a3b8; /* Muted slate text */
+    padding: 3rem 2rem 1.5rem 2rem;
+    font-family: 'Inter', -apple-system, sans-serif;
+    width: 100%;
+    text-align: left;
+    margin-top: auto; /* Pushes footer to the bottom of the content */
+}
+
+.footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid #334155;
+}
+
+/* Titles */
+.footer-brand {
+    color: #818cf8; /* Light Indigo/Purple accent */
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+}
+
+.footer-subtitle {
+    color: #f8fafc; /* White for subtitles */
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+}
+
+/* Descriptions & Links */
+.footer-description {
+    line-height: 1.6;
+    font-size: 0.9rem;
+}
+
+.footer-links, .footer-contact-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-links li, .footer-contact-list li {
+    margin-bottom: 0.85rem;
+    font-size: 0.9rem;
+}
+
+.footer-links a {
+    color: #94a3b8;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-links a:hover {
+    color: #818cf8;
+}
+
+/* Contact List Icons */
+.footer-contact-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.icon-emergency { color: #f472b6; } /* Pink */
+.icon-email { color: #818cf8; }     /* Purple */
+.icon-web { color: #38bdf8; }       /* Cyan */
+
+.contact-text { color: #94a3b8; }
+
+/* Bottom Copyright Bar */
+.footer-bottom {
+    text-align: center;
+    padding-top: 1.5rem;
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+
+/* Additional Icon Color for Finance Dashboard (Hourglass) */
+.icon-slate {
+    background-color: #f1f5f9;
+    color: #64748b;
+}
+
+/* Table Action Links ("View") */
+.action-link {
+    color: #667eea; /* Matches your brand purple/blue */
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: color 0.2s ease;
+}
+
+.action-link:hover {
+    color: #4f46e5;
+    text-decoration: underline;
+}
+
+/* Additional Icon Color for Resident Dashboard (In Progress) */
+.icon-blue {
+    background-color: #e0f2fe;
+    color: #0284c7;
+}
+
+/* =========================================
+   FORM STYLING (Submit Complaint / Edit Pages)
+   ========================================= */
+
+.form-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 2.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    border: 1px solid #f1f5f9;
+    max-width: 900px; /* Keeps form from stretching too wide on massive screens */
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.5rem;
+}
+
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group input[type="tel"],
+.form-group select,
+.form-group textarea {
+    padding: 0.75rem 1rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: #1f2937;
+    width: 100%;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-group textarea {
+    resize: vertical;
+}
+
+/* Side-by-Side row for inputs like Category and Priority */
+.form-row {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.form-row .form-group {
+    flex: 1; /* Makes them share the space equally */
+}
+
+/* Buttons */
+.btn-purple {
+    background-color: #7c3aed; /* Exact purple from the design */
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-purple:hover {
+    background-color: #6d28d9;
+}
+
+/* Mobile Adjustments for forms */
+@media (max-width: 768px) {
+    .form-card {
+        padding: 1.5rem;
+    }
+    .form-row {
+        flex-direction: column; /* Stack side-by-side inputs on mobile */
+        gap: 0;
+    }
+}

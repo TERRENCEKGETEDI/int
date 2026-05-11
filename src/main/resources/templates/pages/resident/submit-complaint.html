@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <th:block layout:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/Dashboard.css}">
+        <style>
+            .preview-container {
+                position: relative;
+                display: inline-block;
+                border: 2px dashed #d1d5db;
+                border-radius: 8px;
+                padding: 0.5rem;
+                margin-top: 1rem;
+                margin-bottom: 0.5rem;
+            }
+            .preview-img {
+                max-width: 200px;
+                max-height: 200px;
+                border-radius: 4px;
+            }
+            .remove-btn {
+                position: absolute;
+                top: -10px;
+                right: -10px;
+                background: #dc2626;
+                color: white;
+                border: none;
+                border-radius: 50%;
+                width: 24px;
+                height: 24px;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .success-text { color: #059669; font-size: 0.85rem; font-weight: 500; }
+        </style>
+    </th:block>
+</head>
+<body>
+<div layout:fragment="content">
+    <main class="dashboard-content">
+        <div class="page-header" style="margin-bottom: 2rem;">
+            <h1 style="font-size: 1.5rem; color: #1f2937; font-weight: 600;">Submit New Complaint</h1>
+        </div>
+
+        <div th:if="${error}" class="alert" style="margin-bottom: 1.5rem; padding: 1rem; background: #fee2e2; color: #dc2626; border-radius: 8px; border: 1px solid #fecaca;">
+            <span th:text="${error}">Error message</span>
+        </div>
+
+        <form th:action="@{/resident/submit-complaint}" method="POST" enctype="multipart/form-data" class="form-card" id="complaintForm">
+
+            <div class="form-group">
+                <label for="title">Complaint Title *</label>
+                <input type="text" id="title" name="title" placeholder="Enter a brief title for your complaint" required />
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="categoryId">Category *</label>
+                    <select id="categoryId" name="categoryId" required>
+                        <option value="">Select a category</option>
+                        <option th:each="cat : ${categories}"
+                                th:value="${cat.categoryId}"
+                                th:text="${cat.name}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="priority">Priority</label>
+                    <select id="priority" name="priority">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="location">Location *</label>
+                <input type="text" id="location" name="location" placeholder="Enter the location of the issue (address or landmark)" required />
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description *</label>
+                <textarea id="description" name="description" placeholder="Describe the issue in detail. Include any relevant information that might help resolve the complaint." required rows="5"></textarea>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label for="imageInput">Attach Picture (Optional)</label>
+                <input type="file" id="imageInput" name="image" accept="image/jpeg,image/png,image/gif,image/webp" style="border: 1px solid #d1d5db; padding: 0.5rem; border-radius: 6px; width: 100%; background: #f9fafb; cursor: pointer;" />
+                <small style="color: #6b7280; display: block; margin-top: 0.5rem;">
+                    Supported formats: JPEG, PNG, GIF, WebP. Max size: 5MB
+                </small>
+
+                <div id="previewWrapper" style="display: none;">
+                    <div class="preview-container">
+                        <img id="imagePreview" src="" alt="Preview" class="preview-img" />
+                        <button type="button" class="remove-btn" onclick="removeImage()">×</button>
+                    </div>
+                    <p class="success-text">✓ Image selected</p>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-purple" id="submitBtn">
+                    Submit Complaint
+                </button>
+                <a th:href="@{/resident/dashboard}" class="btn btn-slate" style="text-decoration: none;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </main>
+
+    <script th:inline="javascript">
+        const imageInput = document.getElementById('imageInput');
+        const previewWrapper = document.getElementById('previewWrapper');
+        const imagePreview = document.getElementById('imagePreview');
+        const submitBtn = document.getElementById('submitBtn');
+
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                if (!allowedTypes.includes(file.type)) {
+                    alert('Please select a valid image file (JPEG, PNG, GIF, or WebP)');
+                    this.value = '';
+                    return;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Image size must be less than 5MB');
+                    this.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    imagePreview.src = event.target.result;
+                    previewWrapper.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function removeImage() {
+            imageInput.value = '';
+            previewWrapper.style.display = 'none';
+            imagePreview.src = '';
+        }
+
+        document.getElementById('complaintForm').addEventListener('submit', function() {
+            submitBtn.innerText = 'Submitting...';
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '0.7';
+        });
+    </script>
+</div>
+</body>
+</html>

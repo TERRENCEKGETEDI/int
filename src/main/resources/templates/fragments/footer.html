@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<footer th:fragment="footer" class="footer">
+    <div class="footer-container">
+        <div class="footer-section">
+            <h3 class="footer-brand">MRMS</h3>
+            <p class="footer-description">
+                Municipal Resident Management System - Connecting citizens with efficient municipal services.
+            </p>
+        </div>
+
+        <div class="footer-section">
+            <h4 class="footer-subtitle">Quick Links</h4>
+            <ul class="footer-links">
+                <li><a th:href="@{/}">Home</a></li>
+                <li><a th:href="@{/login}">Login</a></li>
+                <li><a th:href="@{/register}">Register</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-section">
+            <h4 class="footer-subtitle">Services</h4>
+            <ul class="footer-links">
+                <li><a href="#">Report Issues</a></li>
+                <li><a href="#">Track Complaints</a></li>
+                <li><a href="#">Payment Services</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-section">
+            <h4 class="footer-subtitle">Contact</h4>
+            <ul class="footer-contact-list">
+                <li>
+                    <span class="icon-emergency">📞</span>
+                    <span class="contact-text">Emergency: 911</span>
+                </li>
+                <li>
+                    <span class="icon-email">📧</span>
+                    <span class="contact-text">info@mrms.gov</span>
+                </li>
+                <li>
+                    <span class="icon-web">🌐</span>
+                    <span class="contact-text">www.mrms.gov</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p>&copy; <span th:text="${#dates.year(#dates.createNow())}">2026</span> MRMS - Municipal Resident Management System. All rights reserved.</p>
+    </div>
+</footer>
+
+</body>
+</html>

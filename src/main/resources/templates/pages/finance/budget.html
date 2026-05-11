@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <th:block layout:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/Dashboard.css}">
+        <style>
+            .utilization-container { padding: 1rem 0; }
+            .utilization-header { display: flex; justify-content: space-between; margin-bottom: 0.5rem; }
+            .progress-bar-outer {
+                height: 20px; background: #e5e7eb; border-radius: 10px; overflow: hidden;
+            }
+            .progress-bar-inner {
+                height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                border-radius: 10px; transition: width 0.3s ease;
+            }
+            /* Modal display logic */
+            .modal-overlay {
+                position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+                background: rgba(0,0,0,0.5); display: none;
+                justify-content: center; align-items: center; z-index: 1000;
+            }
+            .modal-overlay.active { display: flex; }
+            .modal-content {
+                background: white; padding: 2rem; border-radius: 12px;
+                max-width: 500px; width: 90%; max-height: 90vh; overflow: auto;
+            }
+        </style>
+    </th:block>
+</head>
+<body>
+<div layout:fragment="content">
+    <main class="dashboard-content">
+        <div class="page-header">
+            <h1>Budget Overview</h1>
+            <button class="btn btn-primary" onclick="toggleModal(true)">
+                ➕ Create Budget
+            </button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-info">
+                    <span class="stat-value" th:text="${'R ' + #numbers.formatDecimal(summary.totalBudget, 1, 'COMMA', 2, 'POINT')}">R 0.00</span>
+                    <span class="stat-label">Total Budget</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <span class="stat-value" th:text="${'R ' + #numbers.formatDecimal(summary.totalSpent, 1, 'COMMA', 2, 'POINT')}">R 0.00</span>
+                    <span class="stat-label">Total Spent</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-info">
+                    <span class="stat-value" th:text="${'R ' + #numbers.formatDecimal(summary.totalPending, 1, 'COMMA', 2, 'POINT')}">R 0.00</span>
+                    <span class="stat-label">Pending</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏦</div>
+                <div class="stat-info">
+                    <span class="stat-value" th:text="${'R ' + #numbers.formatDecimal(summary.remaining, 1, 'COMMA', 2, 'POINT')}">R 0.00</span>
+                    <span class="stat-label">Remaining</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-section" style="margin-bottom: 2rem;">
+            <h2>Budget Utilization</h2>
+            <div class="utilization-container">
+                <div class="utilization-header">
+                    <span th:text="'Spent: R ' + ${#numbers.formatDecimal(summary.totalSpent, 1, 'COMMA', 2, 'POINT')}">Spent</span>
+                    <span th:text="${summary.utilizationPercentage} + '%'">0%</span>
+                </div>
+                <div class="progress-bar-outer">
+                    <div class="progress-bar-inner" th:style="'width: ' + ${summary.utilizationPercentage} + '%'"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-section">
+            <h2>Department Budget Breakdown</h2>
+            <div th:if="${#lists.isEmpty(breakdowns)}" class="empty-state">
+                <p>No department budgets allocated yet.</p>
+            </div>
+            <div th:if="${not #lists.isEmpty(breakdowns)}" class="card-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+                <div th:each="cat : ${breakdowns}" class="card" style="background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                    <div class="card-header" style="border-bottom: 1px solid #eee; padding-bottom: 0.5rem; margin-bottom: 1rem;">
+                        <span class="card-title" th:text="${cat.name}" style="font-size: 1.1rem; font-weight: bold; color: #374151;">Department Name</span>
+                    </div>
+                    <div class="card-body">
+                        <p style="margin-bottom: 0.5rem; color: #4b5563;"><strong>Allocated:</strong> <span th:text="${'R ' + #numbers.formatDecimal(cat.allocated, 1, 'COMMA', 2, 'POINT')}"></span></p>
+                        <p style="margin-bottom: 0; color: #059669;"><strong>Spent:</strong> <span th:text="${'R ' + #numbers.formatDecimal(cat.spent, 1, 'COMMA', 2, 'POINT')}"></span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="budgetModal" class="modal-overlay">
+            <div class="modal-content">
+                <h2 style="margin-bottom: 1.5rem;">Create New Budget</h2>
+                <form th:action="@{/finance/budget/create}" method="POST">
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Department</label>
+                        <select name="departmentId" required style="width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px;">
+                            <option value="">Select a department</option>
+                            <option th:each="dept : ${departments}"
+                                    th:value="${dept.departmentId}"
+                                    th:text="${dept.name}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Fiscal Year</label>
+                        <input type="number" name="fiscalYear" th:value="${currentYear}" required min="2020" max="2030" style="width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Allocated Amount (R)</label>
+                        <input type="number" name="allocatedAmount" step="0.01" min="0" required placeholder="Enter allocated amount" style="width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px;">
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 1rem; justify-content: flex-end;">
+                        <button type="button" class="btn btn-secondary" onclick="toggleModal(false)" style="background: #e5e7eb; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer;">Cancel</button>
+                        <button type="submit" class="btn-submit" style="background: #667eea; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer;">Create Budget</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleModal(show) {
+            const modal = document.getElementById('budgetModal');
+            if (show) modal.classList.add('active');
+            else modal.classList.remove('active');
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') toggleModal(false);
+        });
+    </script>
+</div>
+</body>
+</html>

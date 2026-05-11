@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<nav th:fragment="navbar" class="navbar-header" style="background: linear-gradient(90deg, #5c4ce3 0%, #7663e8 100%); height: 65px; display: flex; justify-content: space-between; align-items: center; padding: 0 1.5rem; color: white;">
+    <div class="nav-left">
+        <div class="logo-wrapper" style="display: flex; align-items: center; gap: 8px;">
+            <span class="logo-building" style="font-size: 1.8rem;">🏛️</span>
+            <span class="logo-text" style="font-size: 1.4rem; font-weight: 800; letter-spacing: 1px;">MRMS</span>
+            <span class="logo-divider" style="opacity: 0.4; font-size: 1.2rem;">|</span>
+            <span class="logo-tagline" style="font-size: 0.85rem; opacity: 0.9;">Municipal Resident Management</span>
+        </div>
+    </div>
+
+    <div class="nav-center">
+        <span class="nav-title" style="font-weight: 600; font-size: 1.1rem;"
+              th:text="${user.role == 'admin' ? 'Admin Dashboard' : 'Dashboard'}">Dashboard</span>
+    </div>
+
+    <div class="nav-right" style="display: flex; align-items: center;">
+
+        <a th:href="@{/profile}" class="profile-pill" style="text-decoration: none; color: inherit; background: rgba(255, 255, 255, 0.15); border-radius: 50px; padding: 4px 15px 4px 5px; display: flex; align-items: center; gap: 10px; margin-right: 12px; cursor: pointer; transition: background 0.2s;">
+            <div class="avatar-circle" style="width: 32px; height: 32px; background: white; color: #5c4ce3; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold;">
+                <span th:text="${#strings.substring(user.full_name, 0, 1).toUpperCase()}">S</span>
+            </div>
+            <div class="profile-meta" style="display: flex; flex-direction: column; line-height: 1.2;">
+                <span class="profile-name" style="font-size: 0.85rem; font-weight: 700;" th:text="${user.full_name}">System Admin</span>
+                <span class="profile-role" style="font-size: 0.7rem; opacity: 0.8; text-transform: capitalize;" th:text="${user.role}">Admin</span>
+            </div>
+        </a>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" style="background: transparent; border: 1px solid rgba(255, 255, 255, 0.4); color: white; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                🚪 Logout
+            </button>
+        </form>
+    </div>
+</nav>
+
+</body>
+</html>

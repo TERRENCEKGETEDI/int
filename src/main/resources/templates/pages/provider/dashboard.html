@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <th:block layout:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/Dashboard.css}">
+    </th:block>
+</head>
+<body>
+<div layout:fragment="content">
+    <main class="dashboard-content">
+        <div class="dashboard-header">
+            <h1 th:text="'Welcome, ' + ${user.full_name}">Welcome, Provider</h1>
+            <p>Manage your assigned complaints and tasks</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon icon-orange">📋</div>
+                <div class="stat-info">
+                    <span class="stat-value" th:text="${stats.total}">2</span>
+                    <span class="stat-label">Total Assigned</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon icon-slate">⏳</div>
+                <div class="stat-info">
+                    <span class="stat-value" th:text="${stats.pending}">1</span>
+                    <span class="stat-label">Pending</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon icon-blue">🔄</div>
+                <div class="stat-info">
+                    <span class="stat-value" th:text="${stats.inProgress}">0</span>
+                    <span class="stat-label">In Progress</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon icon-green">✅</div>
+                <div class="stat-info">
+                    <span class="stat-value" th:text="${stats.resolved}">1</span>
+                    <span class="stat-label">Completed</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-actions">
+            <a th:href="@{/provider/complaints}" class="btn btn-blue">
+                <span style="margin-right: 5px; font-weight: normal;">📋</span> View Assigned Tasks
+            </a>
+            <a th:href="@{/provider/complaints}" class="btn btn-slate">
+                <span style="margin-right: 5px; font-weight: normal;">🔄</span> Update Status
+            </a>
+        </div>
+
+        <div class="dashboard-section table-card">
+            <h2>Recent Tasks</h2>
+
+            <div th:if="${#lists.isEmpty(recentComplaints)}" class="empty-state">
+                <p>No tasks assigned yet.</p>
+            </div>
+
+            <div th:if="${not #lists.isEmpty(recentComplaints)}" class="complaints-table-container">
+                <table class="modern-table">
+                    <thead>
+                    <tr>
+                        <th>TITLE</th>
+                        <th>CATEGORY</th>
+                        <th>STATUS</th>
+                        <th>DATE</th>
+                        <th>ACTION</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="task : ${recentComplaints}">
+                        <td th:text="${task.title}">Task Title</td>
+
+                        <td th:text="${task.category != null ? task.category.name : 'N/A'}">Category</td>
+
+                        <td>
+                            <span th:class="'badge ' +
+                                    (${task.status == 'pending' || task.status == 'Pending'} ? 'badge-warning' :
+                                    (${task.status == 'in-progress' || task.status == 'In-Progress'} ? 'badge-info' :
+                                    (${task.status == 'resolved' || task.status == 'Resolved'} ? 'badge-success' :
+                                    (${task.status == 'rejected' || task.status == 'Rejected'} ? 'badge-danger' : 'badge-secondary'))))"
+                                  th:text="${#strings.capitalize(task.status)}">
+                                    status
+                            </span>
+                        </td>
+
+                        <td th:text="${task.submissionDate != null ? #temporals.format(task.submissionDate, 'M/d/yyyy') : 'N/A'}">Date</td>
+
+                        <td>
+                            <a th:href="@{/provider/update-status/{id}(id=${task.complaintId})}" class="action-link">
+                                Update
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

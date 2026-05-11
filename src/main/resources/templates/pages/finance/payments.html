@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <th:block layout:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/Dashboard.css}">
+        <style>
+            .filter-tabs .active { background: #667eea !important; color: white !important; }
+            .action-flex { display: flex; gap: 0.5rem; align-items: center; }
+            .btn-approve { background: #10b981; color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 4px; cursor: pointer; }
+            .btn-reject { background: #ef4444; color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 4px; cursor: pointer; }
+        </style>
+    </th:block>
+</head>
+<body>
+<div layout:fragment="content">
+    <main class="dashboard-content">
+        <div class="page-header" style="margin-bottom: 2rem;">
+            <h1>Manage Resident Payments</h1>
+            <p>Review, approve, or reject incoming payments and donations.</p>
+        </div>
+
+        <div class="filter-tabs" style="margin-bottom: 1.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <a th:each="statusOpt : ${ {'all', 'pending', 'approved', 'rejected'} }"
+               th:href="@{/finance/payments(status=${statusOpt})}"
+               th:text="${statusOpt == 'all' ? 'All' : #strings.capitalize(statusOpt)}"
+               th:class="'btn ' + (${currentFilter == statusOpt || (currentFilter == null && statusOpt == 'all')} ? 'active' : '')"
+               style="padding: 0.5rem 1rem; border-radius: 20px; background: #e5e7eb; color: #555; text-decoration: none; font-weight: 500;">
+            </a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(payments)}" class="empty-state" style="text-align: center; padding: 3rem; background: white; border-radius: 8px;">
+            <p style="color: #6b7280;">No payments found matching your current filter.</p>
+        </div>
+
+        <div th:if="${not #lists.isEmpty(payments)}" class="dashboard-section" style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                <tr style="border-bottom: 2px solid #eee;">
+                    <th style="padding: 10px;">ID</th>
+                    <th>Payer</th>
+                    <th>Complaint / Subject</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="payment : ${payments}" style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 10px; color: #6b7280;" th:text="'#' + ${payment.paymentId}">#1</td>
+                    <td th:text="${payment.payerName}" style="font-weight: 500;">Payer Name</td>
+                    <td th:text="${payment.complaintTitle}">Complaint Title</td>
+                    <td style="text-transform: capitalize;" th:text="${payment.paymentType ?: 'Payment'}">Type</td>
+                    <td style="font-weight: bold; color: #059669;" th:text="${'R ' + #numbers.formatDecimal(payment.amount, 1, 'COMMA', 2, 'POINT')}">R 0.00</td>
+
+                    <td>
+                        <span th:class="'badge ' +
+                                (${payment.status == 'pending'} ? 'badge-warning' :
+                                (${payment.status == 'approved'} ? 'badge-success' :
+                                (${payment.status == 'rejected'} ? 'badge-danger' : 'badge-secondary')))"
+                              th:text="${payment.status}">
+                            status
+                        </span>
+                    </td>
+
+                    <td th:text="${payment.paymentDate != null ? #temporals.format(payment.paymentDate, 'dd/MM/yyyy') : 'N/A'}">Date</td>
+
+                    <td style="padding: 10px;">
+                        <div class="action-flex">
+                            <th:block th:if="${payment.status == 'pending'}">
+                                <form th:action="@{/finance/payments/approve/{id}(id=${payment.paymentId})}" method="POST" style="margin:0;">
+                                    <button type="submit" class="btn-approve">Approve</button>
+                                </form>
+
+                                <form th:action="@{/finance/payments/reject/{id}(id=${payment.paymentId})}" method="POST"
+                                      style="margin:0;" onsubmit="return confirm('Are you sure you want to reject this payment?')">
+                                    <button type="submit" class="btn-reject">Reject</button>
+                                </form>
+                            </th:block>
+                            <span th:if="${payment.status != 'pending'}" style="color: #9ca3af; font-size: 0.85em;">No actions</span>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

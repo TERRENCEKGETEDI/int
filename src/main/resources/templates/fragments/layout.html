@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!-- We use thymeleaf and thymeleaf-layout-dialect -->
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Dynamic Page Title replacing RouteTitleManager -->
+    <title th:text="${pageTitle != null ? pageTitle + ' | MRMS' : 'MRMS'}">MRMS</title>
+
+    <!-- Global CSS (Equivalent to index.css and App.css) -->
+    <link rel="stylesheet" th:href="@{/css/index.css}">
+    <link rel="stylesheet" th:href="@{/css/App.css}">
+
+    <link rel="stylesheet" th:href="@{/css/Navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/Sidebar.css}">
+
+    <link rel="stylesheet" th:href="@{/css/pages/Dashboard.css}">
+
+    <!-- Page specific CSS will be injected here -->
+    <th:block layout:fragment="styles"></th:block>
+</head>
+<body>
+
+<!-- NAVBAR FRAGMENT -->
+<!-- Replaces <Navbar /> component -->
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+
+<div class="app-container" style="display: flex; min-height: 100vh;">
+
+    <!-- SIDEBAR FRAGMENT (Conditionally rendered only for authenticated users) -->
+    <!-- sec:authorize acts like your user role checks -->
+    <aside sec:authorize="isAuthenticated()" th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <!-- Replaces your <Routes> block. Individual pages will inject their HTML here -->
+    <main class="main-content" style="flex-grow: 1; padding: 20px;">
+        <div layout:fragment="content">
+            <!-- Content from specific views (like Dashboard, Login) loads here -->
+        </div>
+    </main>
+
+</div>
+
+<!-- FOOTER FRAGMENT -->
+<!-- Replaces <Footer /> component -->
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<!-- Global Scripts -->
+<!-- Page specific Scripts will be injected here -->
+<th:block layout:fragment="scripts"></th:block>
+</body>
+</html>

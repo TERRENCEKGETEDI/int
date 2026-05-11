@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <th:block layout:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/Dashboard.css}">
+    </th:block>
+</head>
+<body>
+<div layout:fragment="content">
+    <main class="dashboard-content">
+        <div class="page-header">
+            <h1>Assign Provider</h1>
+            <a th:href="@{/supervisor/complaints}" class="btn btn-secondary" style="text-decoration: none;">
+                ← Back to Complaints
+            </a>
+        </div>
+
+        <div class="detail-card" style="margin-bottom: 2rem;">
+            <div class="detail-header">
+                <h2 th:text="${complaint.title}">Complaint Title</h2>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <span th:class="'badge ' +
+                        (${complaint.status == 'pending'} ? 'badge-warning' :
+                        (${complaint.status == 'in-progress'} ? 'badge-info' :
+                        (${complaint.status == 'resolved'} ? 'badge-success' :
+                        (${complaint.status == 'rejected'} ? 'badge-danger' : 'badge-secondary'))))"
+                          style="font-size: 1rem; padding: 0.5rem 1rem;"
+                          th:text="'Status: ' + ${complaint.status}">
+                        Status
+                    </span>
+                </div>
+            </div>
+
+            <div class="detail-body">
+                <div class="detail-row">
+                    <span class="detail-label">ID</span>
+                    <span class="detail-value" th:text="'#' + ${complaint.complaintId}">ID</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Category</span>
+                    <span class="detail-value" th:text="${complaint.category != null ? complaint.category.name : 'N/A'}">Category</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Location</span>
+                    <span class="detail-value" th:text="${complaint.location}">Location</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Description</span>
+                    <span class="detail-value" th:text="${complaint.description}">Description</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Resident ID</span>
+                    <span class="detail-value" th:text="'#' + ${complaint.residentId}">Resident</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Current Provider</span>
+                    <span class="detail-value" th:text="${complaint.providerId != null ? 'ID #' + complaint.providerId : 'Unassigned'}">Provider</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Internal Notes</span>
+                    <span class="detail-value" th:text="${complaint.internalNotes ?: '-'}">-</span>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h3 style="margin-bottom: 1.5rem;">Select Provider</h3>
+
+            <div th:if="${#lists.isEmpty(providers)}" class="empty-state">
+                <p>No providers available in the system.</p>
+            </div>
+
+            <form th:if="${not #lists.isEmpty(providers)}"
+                  th:action="@{/supervisor/assign/{id}(id=${complaint.complaintId})}"
+                  method="POST">
+
+                <div class="form-group">
+                    <label for="provider">Choose a Provider</label>
+                    <select id="provider" name="providerId" required>
+                        <option value="">Select a provider</option>
+                        <option th:each="p : ${providers}"
+                                th:value="${p.userId}"
+                                th:text="${p.fullName + ' - ' + p.email}"
+                                th:selected="${p.userId == complaint.providerId}">
+                        </option>
+                    </select>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn-submit">
+                        Assign Provider
+                    </button>
+                    <a th:href="@{/supervisor/complaints}"
+                       class="btn btn-secondary"
+                       style="padding: 0.875rem 1.5rem; border-radius: 8px; text-decoration: none;">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>

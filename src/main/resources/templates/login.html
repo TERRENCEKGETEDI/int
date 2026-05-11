@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Municipal System</title>
+    <link rel="stylesheet" th:href="@{/css/pages/landing.css}">
+</head>
+<body class="auth-page-wrapper">
+
+<nav class="navbar-auth">
+    <div class="nav-container">
+        <div class="logo">
+            <a th:href="@{/}" style="text-decoration: none; display: flex; align-items: center; gap: 10px; color: white;">
+                <span class="logo-icon">🏛️</span>
+                <span class="logo-text">MRMS</span>
+            </a>
+        </div>
+        <div class="mobile-menu-icon" style="display: flex;">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+</nav>
+
+<div class="auth-main-bg">
+    <div class="auth-card-centered">
+        <div class="auth-header-centered">
+            <h2>Welcome Back</h2>
+            <p>Sign in to access your account</p>
+        </div>
+
+        <div th:if="${error}" class="alert alert-danger" style="margin-bottom: 1.5rem;">
+            <p th:text="${error}" style="margin: 0;"></p>
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success" style="margin-bottom: 1.5rem;">
+            <p style="margin: 0;">You have been logged out.</p>
+        </div>
+
+        <form th:action="@{/auth/login}" th:object="${loginDto}" method="post">
+            <div class="form-group-centered">
+                <label>Email Address</label>
+                <input type="email" th:field="*{email}" placeholder="Enter your email" required autofocus>
+            </div>
+
+            <div class="form-group-centered">
+                <label>Password</label>
+                <input type="password" th:field="*{password}" placeholder="Enter your password" required>
+            </div>
+
+            <button type="submit" class="btn-gradient-full">Sign In</button>
+        </form>
+
+        <div class="auth-footer-centered">
+            <p>Don't have an account? <a th:href="@{/register}">Register here</a></p>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

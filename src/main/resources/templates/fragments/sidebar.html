@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<aside th:fragment="sidebar" class="sidebar" id="appSidebar">
+    <div class="sidebar-header">
+        <div class="user-info">
+            <div class="user-avatar">
+                <span th:text="${#strings.substring(user.full_name, 0, 1).toUpperCase()}">U</span>
+            </div>
+            <div class="user-details">
+                <span class="user-name" th:text="${user.full_name}">Full Name</span>
+                <span class="user-role" th:text="${user.role}">ROLE</span>
+            </div>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <th:block th:if="${user.role == 'admin'}">
+            <a th:href="@{/admin/dashboard}" class="sidebar-link" th:classappend="${requestURI == '/admin/dashboard' ? 'active' : ''}">
+                <span class="link-icon">📊</span><span class="link-label">Dashboard</span>
+            </a>
+            <a th:href="@{/admin/users}" class="sidebar-link" th:classappend="${requestURI != null and requestURI.startsWith('/admin/users') ? 'active' : ''}">
+                <span class="link-icon">👥</span><span class="link-label">User Management</span>
+            </a>
+            <a th:href="@{/admin/categories}" class="sidebar-link" th:classappend="${requestURI != null and requestURI.startsWith('/admin/categories') ? 'active' : ''}">
+                <span class="link-icon">📁</span><span class="link-label">Categories</span>
+            </a>
+            <a th:href="@{/admin/fund-requests}" class="sidebar-link" th:classappend="${requestURI != null and requestURI.startsWith('/admin/fund-requests') ? 'active' : ''}">
+                <span class="link-icon">💵</span><span class="link-label">Fund Requests</span>
+            </a>
+            <a th:href="@{/admin/reports}" class="sidebar-link" th:classappend="${requestURI != null and requestURI.startsWith('/admin/reports') ? 'active' : ''}">
+                <span class="link-icon">📈</span><span class="link-label">Reports</span>
+            </a>
+        </th:block>
+
+        <th:block th:if="${user.role == 'supervisor'}">
+            <a th:href="@{/supervisor/dashboard}" class="sidebar-link" th:classappend="${requestURI == '/supervisor/dashboard' ? 'active' : ''}">
+                <span class="link-icon">📊</span><span class="link-label">Dashboard</span>
+            </a>
+            <a th:href="@{/supervisor/complaints}" class="sidebar-link" th:classappend="${requestURI != null and requestURI.startsWith('/supervisor/complaints') ? 'active' : ''}">
+                <span class="link-icon">📝</span><span class="link-label">All Complaints</span>
+            </a>
+            <a th:href="@{/supervisor/fund-requests}" class="sidebar-link" th:classappend="${requestURI != null and requestURI.startsWith('/supervisor/fund-requests') ? 'active' : ''}">
+                <span class="link-icon">💵</span><span class="link-label">Fund Requests</span>
+            </a>
+        </th:block>
+
+        <th:block th:if="${user.role == 'provider'}">
+            <a th:href="@{/provider/dashboard}" class="sidebar-link" th:classappend="${requestURI == '/provider/dashboard' ? 'active' : ''}">
+                <span class="link-icon">📊</span><span class="link-label">Dashboard</span>
+            </a>
+            <a th:href="@{/provider/complaints}" class="sidebar-link" th:classappend="${requestURI != null and requestURI.startsWith('/provider/complaints') ? 'active' : ''}">
+                <span class="link-icon">📋</span><span class="link-label">Assigned Tasks</span>
+            </a>
+            <a th:href="@{/provider/update-status}" class="sidebar-link" th:classappend="${requestURI != null and requestURI.startsWith('/provider/update-status') ? 'active' : ''}">
+                <span class="link-icon">🔄</span><span class="link-label">Update Status</span>
+            </a>
+        </th:block>
+
+        <th:block th:if="${user.role == 'finance'}">
+            <a th:href="@{/finance/dashboard}" class="sidebar-link" th:classappend="${requestURI == '/finance/dashboard' ? 'active' : ''}">
+                <span class="link-icon">📊</span><span class="link-label">Dashboard</span>
+            </a>
+            <a th:href="@{/finance/fund-requests}" class="sidebar-link" th:classappend="${requestURI != null and requestURI.startsWith('/finance/fund-requests') ? 'active' : ''}">
+                <span class="link-icon">💵</span><span class="link-label">Fund Requests</span>
+            </a>
+            <a th:href="@{/finance/payments}" class="sidebar-link" th:classappend="${requestURI != null and requestURI.startsWith('/finance/payments') ? 'active' : ''}">
+                <span class="link-icon">💰</span><span class="link-label">Manage Payments</span>
+            </a>
+            <a th:href="@{/finance/budget}" class="sidebar-link" th:classappend="${requestURI != null and requestURI.startsWith('/finance/budget') ? 'active' : ''}">
+                <span class="link-icon">📊</span><span class="link-label">Budget Overview</span>
+            </a>
+        </th:block>
+
+        <th:block th:if="${user.role == 'resident'}">
+            <a th:href="@{/resident/dashboard}" class="sidebar-link" th:classappend="${requestURI == '/resident/dashboard' ? 'active' : ''}">
+                <span class="link-icon">📊</span><span class="link-label">Dashboard</span>
+            </a>
+            <a th:href="@{/resident/submit-complaint}" class="sidebar-link" th:classappend="${requestURI != null and requestURI.startsWith('/resident/submit-complaint') ? 'active' : ''}">
+                <span class="link-icon">📝</span><span class="link-label">Submit Complaint</span>
+            </a>
+            <a th:href="@{/resident/my-complaints}" class="sidebar-link" th:classappend="${requestURI != null and requestURI.startsWith('/resident/my-complaints') ? 'active' : ''}">
+                <span class="link-icon">📋</span><span class="link-label">My Complaints</span>
+            </a>
+        </th:block>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="app-version">MRMS v1.0</div>
+    </div>
+</aside>
+
+</body>
+</html>

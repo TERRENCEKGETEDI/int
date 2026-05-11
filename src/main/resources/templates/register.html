@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - MRMS</title>
+    <link rel="stylesheet" th:href="@{/css/pages/landing.css}">
+</head>
+<body class="auth-page-wrapper">
+
+<nav class="navbar-auth">
+    <div class="nav-container">
+        <div class="logo">
+            <a th:href="@{/}" style="text-decoration: none; display: flex; align-items: center; gap: 10px; color: white;">
+                <span class="logo-icon">🏛️</span>
+                <span class="logo-text">MRMS</span>
+            </a>
+        </div>
+        <div class="mobile-menu-icon" style="display: flex;">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+</nav>
+
+<div class="auth-main-bg">
+    <div class="auth-card-centered" style="max-width: 460px;">
+        <div class="auth-header-centered">
+            <h2>Create Account</h2>
+            <p>Register as a resident to access municipal services</p>
+        </div>
+
+        <div th:if="${error}" class="alert alert-danger" style="margin-bottom: 1.5rem;">
+            <p th:text="${error}" style="margin: 0;"></p>
+        </div>
+
+        <form th:action="@{/register}" th:object="${user}" method="POST">
+
+            <input type="hidden" th:field="*{role}" value="resident">
+
+            <div class="form-group-centered">
+                <label>Full Name</label>
+                <input type="text" th:field="*{name}" placeholder="Enter your full name" required autofocus>
+            </div>
+
+            <div class="form-group-centered">
+                <label>Email Address</label>
+                <input type="email" th:field="*{email}" placeholder="Enter your email" required>
+            </div>
+
+            <div class="form-group-centered">
+                <label>Phone Number</label>
+                <input type="tel" th:field="*{phone}" placeholder="Enter your phone number">
+            </div>
+
+            <div class="form-group-centered">
+                <label>Address</label>
+                <input type="text" th:field="*{address}" placeholder="Enter your address">
+            </div>
+
+            <div class="form-group-centered">
+                <label>Password</label>
+                <input type="password" th:field="*{password}" placeholder="Create a password" required>
+            </div>
+
+            <div class="form-group-centered">
+                <label>Confirm Password</label>
+                <input type="password" name="confirmPassword" placeholder="Confirm your password" required>
+            </div>
+
+            <button type="submit" class="btn-gradient-full" style="margin-top: 1rem;">Create Account</button>
+        </form>
+
+        <div class="auth-footer-centered">
+            <p>Already have an account? <a th:href="@{/login}">Sign in</a></p>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

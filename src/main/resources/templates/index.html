@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MRMS - Municipal Resident Service System</title>
+    <link rel="stylesheet" th:href="@{/css/pages/landing.css}">
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="logo">
+            <a th:href="@{/}" style="text-decoration: none; display: flex; align-items: center; gap: 10px; color: white;">
+                <span class="logo-icon">🏛️</span>
+                <span class="logo-text">MRMS</span>
+            </a>
+        </div>
+        <div class="mobile-menu-icon">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <div class="nav-links">
+            <a th:href="@{/login}" class="login-link">Login</a>
+            <a th:href="@{/register}" class="register-btn">Register</a>
+        </div>
+    </div>
+</nav>
+
+<header class="hero">
+    <div class="hero-circle circle-1"></div>
+    <div class="hero-circle circle-2"></div>
+    <div class="hero-circle circle-3"></div>
+
+    <div class="container">
+        <div class="hero-content">
+            <h1>Municipal Resident<br><span class="highlight">Service System</span></h1>
+            <p>Connect with your municipality efficiently. Report issues, track progress, and get quality services - all in one place.</p>
+            <div class="hero-btns">
+                <a th:href="@{/register}" class="btn btn-blue">Get Started</a>
+                <a th:href="@{/login}" class="btn btn-outline">Sign In</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<section class="features">
+    <div class="container">
+        <div class="section-title">
+            <h2>Why Choose MRMS?</h2>
+            <p>We make it easy to report and resolve municipal issues</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>Easy Reporting</h3>
+                <p>Report municipal issues quickly with our simple and intuitive interface.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📍</div>
+                <h3>Real-time Tracking</h3>
+                <p>Track the status of your complaints in real-time from submission to resolution.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💬</div>
+                <h3>Direct Communication</h3>
+                <p>Communicate directly with service providers and stay updated on progress.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⭐</div>
+                <h3>Quality Service</h3>
+                <p>Rate and provide feedback on services to ensure quality municipal support.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="stats-bar">
+    <div class="container stats-flex">
+        <div class="stat-item">
+            <span class="stat-num">10,000+</span>
+            <span class="stat-label">Complaints Resolved</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-num">5,000+</span>
+            <span class="stat-label">Registered Residents</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-num">99%</span>
+            <span class="stat-label">Satisfaction Rate</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-num">24/7</span>
+            <span class="stat-label">System Availability</span>
+        </div>
+    </div>
+</section>
+
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-card">
+            <h2>Ready to Get Started?</h2>
+            <p>Join thousands of residents who are already benefiting from our services.</p>
+            <a th:href="@{/register}" class="btn btn-white">Create Account</a>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <th:block layout:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/Dashboard.css}">
+        <style>
+            .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+            .modal-overlay.active { display: flex; }
+            .modal { background: white; padding: 2rem; border-radius: 12px; max-width: 600px; width: 90%; }
+            .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid #eee; padding-bottom: 1rem; }
+            .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+            .badge { cursor: default; padding: 4px 8px; border-radius: 4px; font-size: 0.85em; }
+            .stats-dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+            .stat-card { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; }
+            .stat-value { font-size: 1.5rem; font-weight: bold; color: #374151; margin-top: 0.5rem; }
+            .filter-buttons { margin-bottom: 1.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+            .filter-btn { padding: 0.5rem 1rem; border-radius: 20px; background: #e5e7eb; color: #555; text-decoration: none; font-weight: 500; }
+            .filter-btn.active { background: #667eea; color: white; }
+        </style>
+    </th:block>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="fund-request-review-container dashboard-content">
+        <div class="page-header" style="margin-bottom: 2rem;">
+            <h2>Fund Request Review</h2>
+            <div class="filter-buttons" style="margin-top: 1rem;">
+                <a th:each="f : ${ {'all', 'submitted', 'approved', 'rejected'} }"
+                   th:href="@{/finance/fund-requests(status=${f})}"
+                   th:text="${f == 'submitted' ? 'Pending Review' : #strings.capitalize(f)}"
+                   th:class="'filter-btn ' + (${currentFilter == f || (currentFilter == null && f == 'all')} ? 'active' : '')">
+                </a>
+            </div>
+        </div>
+
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <div th:if="${stats != null}" class="stats-dashboard">
+            <div class="stat-card">
+                <h3 style="margin: 0; color: #6b7280; font-size: 0.9rem;">Total Requests</h3>
+                <p class="stat-value" th:text="${stats.summary.totalRequests}">0</p>
+            </div>
+            <div class="stat-card">
+                <h3 style="margin: 0; color: #6b7280; font-size: 0.9rem;">Pending Review</h3>
+                <p class="stat-value" th:text="${stats.summary.pending}">0</p>
+            </div>
+            <div class="stat-card">
+                <h3 style="margin: 0; color: #6b7280; font-size: 0.9rem;">Approved</h3>
+                <p class="stat-value" th:text="${stats.summary.approved}">0</p>
+            </div>
+            <div class="stat-card">
+                <h3 style="margin: 0; color: #6b7280; font-size: 0.9rem;">Total Approved Amount</h3>
+                <p class="stat-value" style="color: #059669;" th:text="${'R ' + #numbers.formatDecimal(stats.summary.totalApprovedAmount, 1, 'COMMA', 2, 'POINT')}">R 0.00</p>
+            </div>
+        </div>
+
+        <div class="fund-requests-table dashboard-section">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                <tr style="border-bottom: 2px solid #eee;">
+                    <th style="padding: 10px;">Title</th>
+                    <th>Supervisor</th>
+                    <th>Amount</th>
+                    <th>Department</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(fundRequests)}">
+                    <td colspan="8" style="text-align: center; padding: 2rem; color: #6b7280;">No fund requests found matching this filter.</td>
+                </tr>
+                <tr th:each="request : ${fundRequests}" style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 10px; font-weight: 500;" th:text="${request.title}">Title</td>
+                    <td th:text="${request.supervisorName ?: 'N/A'}">Supervisor</td>
+                    <td style="font-weight: 500;" th:text="${'R ' + #numbers.formatDecimal(request.amount, 1, 'COMMA', 2, 'POINT')}">Amount</td>
+                    <td th:text="${request.departmentName ?: 'N/A'}">Dept</td>
+                    <td>
+                            <span th:class="'badge badge-' + (${request.priority == 'urgent'} ? 'danger' : (${request.priority == 'high'} ? 'warning' : 'secondary'))"
+                                  style="background: #e5e7eb; color: #333;" th:text="${request.priority}">Priority</span>
+                    </td>
+                    <td>
+                            <span th:class="'badge ' +
+                                (${request.status == 'pending'} ? 'badge-warning' :
+                                (${request.status == 'submitted'} ? 'badge-info' :
+                                (${request.status == 'approved'} ? 'badge-success' : 'badge-danger')))"
+                                  th:text="${request.status == 'submitted' ? 'pending review' : request.status}"
+                                  style="background: #f3f4f6; color: #111827; border: 1px solid #d1d5db;">Status</span>
+                    </td>
+                    <td th:text="${request.createdAt != null ? #temporals.format(request.createdAt, 'dd/MM/yyyy') : 'N/A'}">Date</td>
+                    <td style="padding: 10px;">
+                        <button type="button" class="btn btn-sm btn-primary"
+                                style="background: #667eea; color: white; padding: 4px 8px; border-radius: 4px; border: none; cursor: pointer;"
+                                th:data-id="${request.fundRequestId}"
+                                th:data-reqnumber="${request.requestNumber}"
+                                th:data-title="${request.title}"
+                                th:data-amount="${request.amount}"
+                                th:data-desc="${request.description}"
+                                th:data-status="${request.status}"
+                                th:data-supervisor="${request.supervisorName}"
+                                onclick="showRequestDetails(this)">Review</button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="detailModal" class="modal-overlay">
+            <div class="modal modal-lg">
+                <div class="modal-header">
+                    <h3 id="modalReqNumber" style="margin: 0;">Fund Request Details</h3>
+                    <button class="close-btn" onclick="closeModals()">&times;</button>
+                </div>
+                <div class="modal-body" id="modalContent" style="margin-bottom: 2rem;">
+                    <p><strong>Title:</strong> <span id="dtlTitle"></span></p>
+                    <p><strong>Amount:</strong> R <span id="dtlAmount"></span></p>
+                    <p><strong>Supervisor:</strong> <span id="dtlSupervisor"></span></p>
+                    <p><strong>Description:</strong></p>
+                    <div id="dtlDesc" style="background: #f9fafb; padding: 1rem; border-radius: 6px; border: 1px solid #eee;"></div>
+                </div>
+                <div class="modal-actions" id="modalActions" style="display:none; gap: 1rem; justify-content: flex-end;">
+                    <button class="btn btn-danger" onclick="openRejectModal()" style="background: #ef4444; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer;">Reject</button>
+                    <form id="approveForm" method="POST" style="margin: 0;">
+                        <button type="submit" class="btn btn-success" style="background: #10b981; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer;">Approve</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="rejectModal" class="modal-overlay" style="z-index: 1100;">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3 style="margin: 0;">Reject Fund Request</h3>
+                    <button class="close-btn" onclick="closeRejectModal()">&times;</button>
+                </div>
+                <form id="rejectForm" method="POST">
+                    <div class="modal-body" style="margin-bottom: 1.5rem;">
+                        <div class="form-group">
+                            <label style="display: block; margin-bottom: 0.5rem;">Rejection Reason *</label>
+                            <textarea name="reason" id="rejectReason" rows="4" placeholder="Please provide a reason for rejection..." required style="width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px;"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-actions" style="display: flex; gap: 1rem; justify-content: flex-end;">
+                        <button type="button" class="btn btn-secondary" onclick="closeRejectModal()" style="background: #e5e7eb; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer;">Cancel</button>
+                        <button type="submit" class="btn btn-danger" style="background: #ef4444; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer;">Confirm Rejection</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        // FIXED: Now accepts the button element directly to read data attributes instead of an API call
+        function showRequestDetails(button) {
+            const id = button.getAttribute('data-id');
+            const reqNumber = button.getAttribute('data-reqnumber');
+            const status = button.getAttribute('data-status');
+
+            // Populate Modal Text
+            document.getElementById('modalReqNumber').innerText = 'Request Details - ' + reqNumber;
+            document.getElementById('dtlTitle').innerText = button.getAttribute('data-title');
+            document.getElementById('dtlAmount').innerText = button.getAttribute('data-amount');
+            document.getElementById('dtlSupervisor').innerText = button.getAttribute('data-supervisor') || 'N/A';
+            document.getElementById('dtlDesc').innerText = button.getAttribute('data-desc');
+
+            // Show action buttons ONLY if it is pending review ('submitted' status)
+            if(status === 'submitted') {
+                document.getElementById('modalActions').style.display = 'flex';
+                document.getElementById('approveForm').action = '/finance/fund-requests/approve/' + id;
+                document.getElementById('rejectForm').action = '/finance/fund-requests/reject/' + id;
+            } else {
+                document.getElementById('modalActions').style.display = 'none';
+            }
+
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        function openRejectModal() {
+            document.getElementById('detailModal').classList.remove('active'); // Hide background modal
+            document.getElementById('rejectModal').classList.add('active');
+        }
+
+        function closeRejectModal() {
+            document.getElementById('rejectModal').classList.remove('active');
+            document.getElementById('detailModal').classList.add('active'); // Bring back details
+        }
+
+        function closeModals() {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModals();
+        });
+    </script>
+</div>
+</body>
+</html>
