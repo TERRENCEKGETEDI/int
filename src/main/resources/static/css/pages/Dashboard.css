@@ -309,6 +309,7 @@
 .form-group input[type="text"],
 .form-group input[type="email"],
 .form-group input[type="tel"],
+.form-group input[type="password"],
 .form-group select,
 .form-group textarea {
     padding: 0.75rem 1rem;
@@ -369,4 +370,344 @@
         flex-direction: column; /* Stack side-by-side inputs on mobile */
         gap: 0;
     }
+}
+/* =========================================
+   CATEGORY MANAGEMENT STYLES
+   ========================================= */
+
+.header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+.category-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 1.75rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    border: 1px solid #f1f5f9;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.category-card:hover {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+}
+
+.category-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.category-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #111827;
+    margin: 0;
+    line-height: 1.3;
+}
+
+.category-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 0; /* Prevents buttons from squishing */
+}
+
+/* Small Pill Buttons */
+.btn-sm {
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.2s;
+}
+
+.btn-sm:hover { opacity: 0.85; }
+
+.btn-edit { background-color: #667eea; color: white; }
+.btn-delete { background-color: #dc2626; color: white; }
+
+/* Description Texts */
+.category-details p {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.95rem;
+    color: #6b7280;
+    line-height: 1.5;
+}
+
+.category-details strong {
+    color: #374151;
+    font-weight: 700;
+}
+
+/* Mobile Adjustments */
+@media (max-width: 640px) {
+    .header-flex {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+}
+
+/* =========================================
+   TABS AND FILTERS STYLING
+   ========================================= */
+
+/* Underlined Navigation Tabs */
+.nav-tabs {
+    display: flex;
+    gap: 2rem;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 1.5rem;
+}
+
+.nav-tab {
+    padding: 0.75rem 0.25rem;
+    color: #64748b;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s ease;
+    margin-bottom: -1px; /* Overlaps the bottom border perfectly */
+}
+
+.nav-tab:hover {
+    color: #0084ff;
+}
+
+.nav-tab.active {
+    color: #0084ff;
+    border-bottom-color: #0084ff;
+}
+
+/* Pill Filter Buttons */
+.filter-pills {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.filter-pill {
+    padding: 0.4rem 1.25rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    background: #ffffff;
+    color: #475569;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.filter-pill:hover {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+}
+
+.filter-pill.active {
+    background: #0084ff;
+    color: #ffffff;
+    border-color: #0084ff;
+}
+
+/* =========================================
+   FUND REQUEST STATS GRID
+   ========================================= */
+
+.fund-stats-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+}
+
+.fund-stat-card {
+    background: #ffffff;
+    border: 1px solid #f1f5f9;
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex: 1; /* Automatically fills available row space evenly */
+    min-width: 200px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.fs-label {
+    font-size: 0.8rem;
+    color: #64748b;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.fs-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #1e293b;
+}
+
+@media (max-width: 768px) {
+    .fund-stat-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+        min-width: 100%;
+    }
+}
+
+/* =========================================
+   SYSTEM REPORTS STYLING
+   ========================================= */
+
+/* Inner Metric Cards for Reports */
+.report-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.5rem;
+}
+
+.report-metric-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    background: #ffffff;
+}
+
+.report-metric-label {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1f2937;
+    text-transform: capitalize;
+}
+
+.report-metric-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+/* Custom Progress Bar for Table */
+.progress-container {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.progress-bar-bg {
+    width: 120px;
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: #667eea; /* MRMS Brand Purple */
+    border-radius: 4px;
+}
+
+.progress-text {
+    font-size: 0.85rem;
+    color: #475569;
+    font-weight: 500;
+}
+
+/* =========================================
+   PROVIDER ACTION BUTTONS
+   ========================================= */
+
+/* Extending the .btn-sm class we created in Category Management */
+.btn-success {
+    background-color: #16a34a; /* Vibrant green matching the screenshot */
+    color: white;
+}
+
+.btn-danger {
+    background-color: #dc2626; /* Vibrant red matching the screenshot */
+    color: white;
+}
+
+
+/* =========================================
+   DETAIL VIEW GRID (Read-only data)
+   ========================================= */
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    background: #f8fafc; /* Very light grey/blue */
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+.detail-label {
+    display: block;
+    color: #64748b;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+}
+
+.detail-value {
+    display: block;
+    color: #1e293b;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    word-break: break-word; /* Prevents long descriptions from breaking layout */
+}
+
+
+/* =========================================
+   SEARCH INPUT STYLING
+   ========================================= */
+
+.search-input {
+    padding: 0.85rem 1.25rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    flex: 1;
+    font-size: 0.95rem;
+    color: #1f2937;
+    background-color: #ffffff;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    width: 100%;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #667eea; /* MRMS Brand Purple */
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.search-input::placeholder {
+    color: #94a3b8;
 }

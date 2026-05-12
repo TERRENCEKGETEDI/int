@@ -35,10 +35,12 @@
         </div>
 
         <div class="filter-tabs" style="margin-bottom: 1.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
-            <a th:each="roleOpt : ${ {'all', 'admin', 'supervisor', 'provider', 'finance', 'resident'} }"
+            <a th:each="roleOpt : ${#strings.listSplit('all,admin,supervisor,provider,finance,resident', ',')}"
                th:href="@{/admin/users(role=${roleOpt})}"
                th:text="${roleOpt}"
-               th:classappend="${(roleOpt == currentFilter) || (currentFilter == null && roleOpt == 'all')} ? 'active' : ''"
+
+               th:classappend="${roleOpt == currentFilter or (currentFilter == null and roleOpt == 'all') ? 'active' : ''}"
+
                style="padding: 0.5rem 1rem; border-radius: 20px; background: #e5e7eb; color: #555; text-decoration: none; font-weight: 500; text-transform: capitalize;">
             </a>
         </div>

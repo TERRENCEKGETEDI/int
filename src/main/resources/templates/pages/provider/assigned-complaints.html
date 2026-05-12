@@ -5,48 +5,20 @@
 <head>
   <th:block layout:fragment="styles">
     <link rel="stylesheet" th:href="@{/css/Dashboard.css}">
-    <style>
-      .filter-tabs .active {
-        background: #667eea !important;
-        color: white !important;
-      }
-      .action-flex {
-        display: flex;
-        gap: 0.5rem;
-        align-items: center;
-      }
-      .btn-accept {
-        background: #22c55e;
-        color: white;
-        border: none;
-        padding: 0.25rem 0.5rem;
-        border-radius: 4px;
-        cursor: pointer;
-      }
-      .btn-reject {
-        background: #dc2626;
-        color: white;
-        border: none;
-        padding: 0.25rem 0.5rem;
-        border-radius: 4px;
-        cursor: pointer;
-      }
-    </style>
   </th:block>
 </head>
 <body>
 <div layout:fragment="content">
   <main class="dashboard-content">
-    <div class="page-header">
-      <h1>Assigned Complaints</h1>
+    <div class="page-header" style="margin-bottom: 1.5rem;">
+      <h1 style="font-size: 1.5rem; color: #1f2937; font-weight: 600;">Assigned Complaints</h1>
     </div>
 
-    <div class="filter-tabs" style="margin-bottom: 1.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+    <div class="filter-pills" style="margin-bottom: 2rem;">
       <a th:each="statusOpt : ${ {'all', 'pending', 'in-progress', 'resolved'} }"
          th:href="@{/provider/complaints(status=${statusOpt})}"
-         th:text="${statusOpt == 'all' ? 'All' : #strings.capitalize(statusOpt).replace('-', ' ')}"
-         th:class="'btn ' + (${currentFilter == statusOpt || (currentFilter == null && statusOpt == 'all')} ? 'active' : '')"
-         style="padding: 0.5rem 1rem; border-radius: 20px; background: #e5e7eb; color: #555; text-decoration: none; font-weight: 500;">
+         th:text="${statusOpt == 'all' ? 'All' : (statusOpt == 'in-progress' ? 'In Progress' : #strings.capitalize(statusOpt))}"
+         th:class="'filter-pill ' + (${currentFilter == statusOpt || (currentFilter == null && statusOpt == 'all')} ? 'active' : '')">
       </a>
     </div>
 
@@ -54,58 +26,59 @@
       <p>No complaints assigned to you.</p>
     </div>
 
-    <div th:if="${not #lists.isEmpty(complaints)}" class="dashboard-section">
-      <div class="complaints-table">
-        <table>
-          <thead>
-          <tr>
-            <th>Title</th>
-            <th>Category</th>
-            <th>Location</th>
-            <th>Status</th>
-            <th>Date</th>
-            <th>Actions</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr th:each="complaint : ${complaints}">
-            <td th:text="${complaint.title}">Title</td>
+    <div th:if="${not #lists.isEmpty(complaints)}" class="table-card">
+      <table class="modern-table">
+        <thead>
+        <tr>
+          <th>TITLE</th>
+          <th>CATEGORY</th>
+          <th>LOCATION</th>
+          <th>STATUS</th>
+          <th>DATE</th>
+          <th>ACTIONS</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="complaint : ${complaints}">
+          <td th:text="${complaint.title}">Title</td>
 
-            <td th:text="${complaint.category != null ? complaint.category.name : 'N/A'}">Category</td>
+          <td th:text="${complaint.category != null ? complaint.category.name : 'N/A'}">Category</td>
 
-            <td th:text="${complaint.location}">Location</td>
-            <td>
-                                <span th:class="'badge ' +
-                                    (${complaint.status == 'pending'} ? 'badge-warning' :
-                                    (${complaint.status == 'in-progress'} ? 'badge-info' :
-                                    (${complaint.status == 'resolved'} ? 'badge-success' : 'badge-secondary')))"
-                                      th:text="${complaint.status}">
-                                    status
-                                </span>
-            </td>
-            <td th:text="${complaint.submissionDate != null ? #temporals.format(complaint.submissionDate, 'dd/MM/yyyy') : 'N/A'}">Date</td>
-            <td>
-              <div class="action-flex">
-                <a th:href="@{/provider/update-status/{id}(id=${complaint.complaintId})}" class="btn-link">
-                  Update
-                </a>
+          <td th:text="${complaint.location}">Location</td>
 
-                <th:block th:if="${complaint.status == 'pending'}">
-                  <form th:action="@{/provider/complaints/accept/{id}(id=${complaint.complaintId})}" method="POST" style="margin:0;">
-                    <button type="submit" class="btn-accept">Accept</button>
-                  </form>
+          <td>
+                <span th:class="'badge ' +
+                    (${complaint.status == 'pending' || complaint.status == 'Pending'} ? 'badge-warning' :
+                    (${complaint.status == 'in-progress' || complaint.status == 'In-Progress'} ? 'badge-info' :
+                    (${complaint.status == 'resolved' || complaint.status == 'Resolved'} ? 'badge-success' : 'badge-secondary')))"
+                      th:text="${#strings.capitalize(complaint.status)}">
+                    status
+                </span>
+          </td>
 
-                  <form th:action="@{/provider/complaints/reject/{id}(id=${complaint.complaintId})}" method="POST"
-                        style="margin:0;" onsubmit="return confirm('Are you sure you want to reject this task? It will be sent back to the supervisor.')">
-                    <button type="submit" class="btn-reject">Reject</button>
-                  </form>
-                </th:block>
-              </div>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-      </div>
+          <td th:text="${complaint.submissionDate != null ? #temporals.format(complaint.submissionDate, 'M/d/yyyy') : 'N/A'}">Date</td>
+
+          <td>
+            <div style="display: flex; gap: 0.75rem; align-items: center;">
+              <a th:href="@{/provider/update-status/{id}(id=${complaint.complaintId})}" class="action-link">
+                Update
+              </a>
+
+              <th:block th:if="${complaint.status == 'pending' || complaint.status == 'Pending'}">
+                <form th:action="@{/provider/complaints/accept/{id}(id=${complaint.complaintId})}" method="POST" style="margin:0;">
+                  <button type="submit" class="btn-sm btn-success">Accept</button>
+                </form>
+
+                <form th:action="@{/provider/complaints/reject/{id}(id=${complaint.complaintId})}" method="POST"
+                      style="margin:0;" onsubmit="return confirm('Are you sure you want to reject this task? It will be sent back to the supervisor.')">
+                  <button type="submit" class="btn-sm btn-danger">Reject</button>
+                </form>
+              </th:block>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
     </div>
   </main>
 </div>

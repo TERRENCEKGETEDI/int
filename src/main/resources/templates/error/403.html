@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Denied - MRMS</title>
+    <link rel="stylesheet" th:href="@{/css/pages/landing.css}">
+    <style>
+        .error-card {
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+        .error-code {
+            font-size: 5rem;
+            font-weight: 800;
+            color: #667eea; /* MRMS Purple */
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+        .error-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body class="auth-page-wrapper">
+
+<nav class="navbar-auth">
+    <div class="nav-container">
+        <div class="logo">
+            <a th:href="@{/}" style="text-decoration: none; display: flex; align-items: center; gap: 10px; color: white;">
+                <span class="logo-icon">🏛️</span>
+                <span class="logo-text">MRMS</span>
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="auth-main-bg">
+    <div class="auth-card-centered error-card">
+        <div class="error-icon">🛑</div>
+        <div class="error-code">403</div>
+        <h2 style="color: #1f2937; margin-bottom: 1rem;">Access Denied</h2>
+        <p style="color: #6b7280; margin-bottom: 2rem;">
+            You don't have permission to view this page. Please log in with an account that has the correct access rights.
+        </p>
+
+        <a th:href="@{/login}" class="btn-gradient-full" style="text-decoration: none; display: inline-block; text-align: center; box-sizing: border-box;">
+            Go to Login Page
+        </a>
+
+        <div style="margin-top: 1.5rem;">
+            <a th:href="@{/}" style="color: #667eea; text-decoration: none; font-size: 0.9rem; font-weight: 600;">← Return Home</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

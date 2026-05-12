@@ -38,20 +38,33 @@ public class SecurityConfig {
                 // 3. Set Session to Stateless
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-                .authorizeHttpRequests(auth -> auth
-                    // Allow static assets
-                    .requestMatchers("/css/**", "/js/**", "/images/**").permitAll()
-
-                    // Add "/error" to reveal the true problem!
-                    .requestMatchers("/", "/index", "/login", "/register", "/error").permitAll()
-
-                    // Allow the API endpoints inside the AuthController
-                    .requestMatchers("/auth/**").permitAll()
-
-                    // Protect the rest of the MRMS system
-                    .anyRequest().authenticated()
+                // 4. Handle Unauthorized and Forbidden exceptions
+                .exceptionHandling(exceptions -> exceptions
+                        // Catch users who aren't logged in at all (401)
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.sendRedirect("/login");
+                        })
+                        // Catch users who are logged in but lack the right role (403)
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            response.sendRedirect("/login?error=forbidden");
+                        })
                 )
-                // Add your filter
+
+                // 5. Configure route protections
+                .authorizeHttpRequests(auth -> auth
+                        // Allow static assets
+                        .requestMatchers("/css/**", "/js/**", "/images/**").permitAll()
+
+                        // Public pages (error included to show custom 403 pages if needed)
+                        .requestMatchers("/", "/index", "/login", "/register", "/error").permitAll()
+
+                        // Allow the API endpoints inside the AuthController
+                        .requestMatchers("/auth/**").permitAll()
+
+                        // Protect the rest of the MRMS system
+                        .anyRequest().authenticated()
+                )
+                // Add your custom JWT filter
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

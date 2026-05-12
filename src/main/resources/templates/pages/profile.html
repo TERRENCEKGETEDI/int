@@ -4,39 +4,36 @@
       layout:decorate="~{fragments/layout}">
 <head>
     <th:block layout:fragment="styles">
-        <!-- Reusing Dashboard CSS as per React import -->
         <link rel="stylesheet" th:href="@{/css/Dashboard.css}">
         <style>
             .password-strength { margin-top: 10px; font-size: 0.85rem; }
-            .strength-indicator { font-weight: bold; margin-bottom: 5px; text-transform: capitalize; }
+            .strength-indicator { font-weight: 600; margin-bottom: 5px; text-transform: capitalize; }
             .strength-indicator.weak { color: #dc2626; }
             .strength-indicator.medium { color: #d97706; }
             .strength-indicator.strong { color: #16a34a; }
-            .password-requirements { list-style: none; padding: 0; }
-            .requirement { color: #dc2626; }
+            .password-requirements { list-style: none; padding: 0; margin: 0; }
+            .requirement { color: #dc2626; margin-top: 0.25rem; }
             .requirement.met { color: #16a34a; }
-            .error-message { color: #dc2626; font-size: 0.8rem; margin-top: 4px; display: block; }
-            input.error { border-color: #dc2626; }
+            .error-message { color: #dc2626; font-size: 0.85rem; margin-top: 6px; display: block; font-weight: 500; }
+            input.error { border-color: #dc2626 !important; }
         </style>
     </th:block>
 </head>
 <body>
 <div layout:fragment="content">
     <main class="dashboard-content">
-        <div class="dashboard-header">
-            <h1>My Profile</h1>
-            <p>Update your personal information and password</p>
+        <div class="dashboard-header" style="margin-bottom: 2rem;">
+            <h1 style="font-size: 1.8rem; color: #1f2937; font-weight: 600; margin-bottom: 0.25rem;">My Profile</h1>
+            <p style="color: #64748b; font-size: 0.95rem;">Update your personal information and password</p>
         </div>
 
         <div class="dashboard-section">
-            <div class="form-container">
-                <!-- Spring MVC Form -->
+            <div class="form-card">
                 <form th:action="@{/profile/update}" method="post" id="profileForm" class="profile-form">
 
-                    <!-- Success/Error Alerts -->
-                    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-                    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
-                    <div id="clientMessage" class="alert" style="display:none;"></div>
+                    <div th:if="${successMessage}" class="alert alert-success" style="margin-bottom: 1.5rem; padding: 1rem; background: #dcfce7; color: #16a34a; border-radius: 8px; border: 1px solid #bbf7d0;" th:text="${successMessage}"></div>
+                    <div th:if="${errorMessage}" class="alert alert-error" style="margin-bottom: 1.5rem; padding: 1rem; background: #fee2e2; color: #dc2626; border-radius: 8px; border: 1px solid #fecaca;" th:text="${errorMessage}"></div>
+                    <div id="clientMessage" class="alert" style="display:none; margin-bottom: 1.5rem; padding: 1rem; border-radius: 8px;"></div>
 
                     <div class="form-group">
                         <label for="fullName">Full Name *</label>
@@ -69,7 +66,7 @@
                                 name="newPassword"
                                 placeholder="Leave blank to keep current password"
                         />
-                        <div id="passwordStrengthContainer" style="display:none;">
+                        <div id="passwordStrengthContainer" style="display:none; margin-top: 0.5rem; background: #f8fafc; padding: 1rem; border-radius: 6px; border: 1px solid #e2e8f0;">
                             <div class="password-strength">
                                 <div id="strengthIndicator" class="strength-indicator"></div>
                                 <ul id="passwordRequirements" class="password-requirements"></ul>
@@ -89,8 +86,8 @@
                         <span id="confirmPasswordError" class="error-message"></span>
                     </div>
 
-                    <div class="form-actions">
-                        <button type="submit" id="submitBtn" class="btn btn-primary">
+                    <div class="form-actions" style="margin-top: 2.5rem;">
+                        <button type="submit" id="submitBtn" class="btn btn-blue" style="padding: 0.75rem 2rem;">
                             Update Profile
                         </button>
                     </div>
@@ -99,7 +96,6 @@
         </div>
     </main>
 
-    <!-- Client-side Logic (Validation, Strength Meter, Confirmation) -->
     <script th:inline="javascript">
         const profileForm = document.getElementById('profileForm');
         const newPasswordInput = document.getElementById('newPassword');
@@ -203,6 +199,7 @@
 
             document.getElementById('submitBtn').innerText = 'Updating...';
             document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').style.opacity = '0.7';
         });
     </script>
 </div>

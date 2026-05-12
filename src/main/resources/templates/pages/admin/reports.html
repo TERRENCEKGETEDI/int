@@ -5,118 +5,77 @@
 <head>
     <th:block layout:fragment="styles">
         <link rel="stylesheet" th:href="@{/css/Dashboard.css}">
-        <style>
-            .progress-container {
-                display: flex;
-                align-items: center;
-                gap: 0.5rem;
-            }
-            .progress-bar-bg {
-                width: 100px;
-                height: 8px;
-                background: #e5e7eb;
-                border-radius: 4px;
-                overflow: hidden;
-            }
-            .progress-bar-fill {
-                height: 100%;
-                background: #667eea;
-            }
-            .report-value {
-                font-size: 2rem;
-                font-weight: bold;
-            }
-        </style>
     </th:block>
 </head>
 <body>
 <div layout:fragment="content">
     <main class="dashboard-content">
-        <div class="page-header">
-            <h1>System Reports</h1>
+        <div class="page-header" style="margin-bottom: 2rem;">
+            <h1 style="font-size: 1.5rem; color: #1f2937; font-weight: 600;">System Reports</h1>
         </div>
 
-        <!-- Complaints by Status -->
-        <div class="dashboard-section" style="margin-bottom: 2rem;">
-            <h2>Complaints by Status</h2>
-            <div class="card-grid">
-                <div th:each="item : ${complaintsByStatus}" class="card">
-                    <div class="card-header">
-                        <span class="card-title" style="text-transform: capitalize;" th:text="${item.status}">Status</span>
-                    </div>
-                    <div class="card-body">
-                        <span class="report-value"
-                              th:style="'color: ' + (
-                                ${item.status == 'pending'} ? '#d97706' :
-                                (${item.status == 'in-progress'} ? '#2563eb' :
-                                (${item.status == 'resolved'} ? '#059669' :
-                                (${item.status == 'closed'} ? '#6b7280' :
-                                (${item.status == 'rejected'} ? '#dc2626' : '#6b7280'))))
-                              )"
-                              th:text="${item.count}">0</span>
-                    </div>
+        <div class="table-card" style="margin-bottom: 2rem;">
+            <h2 style="margin-bottom: 1.5rem; font-size: 1.15rem; color: #1f2937;">Complaints by Status</h2>
+            <div class="report-grid">
+                <div th:each="item : ${complaintsByStatus}" class="report-metric-card">
+                    <span class="report-metric-label" th:text="${item.status}">Status</span>
+                    <span class="report-metric-value"
+                          th:style="'color: ' + (
+                            ${item.status == 'pending' || item.status == 'Pending'} ? '#d97706' :
+                            (${item.status == 'in-progress' || item.status == 'In-Progress'} ? '#2563eb' :
+                            (${item.status == 'resolved' || item.status == 'Resolved'} ? '#059669' :
+                            (${item.status == 'closed' || item.status == 'Closed'} ? '#6b7280' :
+                            (${item.status == 'rejected' || item.status == 'Rejected'} ? '#dc2626' : '#6b7280')))))"
+                          th:text="${item.count}">0</span>
                 </div>
             </div>
         </div>
 
-        <!-- Complaints by Category -->
-        <div class="dashboard-section" style="margin-bottom: 2rem;">
-            <h2>Complaints by Category</h2>
-            <div class="complaints-table">
-                <table>
-                    <thead>
-                    <tr>
-                        <th>Category</th>
-                        <th>Count</th>
-                        <th>Percentage</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr th:each="item : ${complaintsByCategory}">
-                        <td th:text="${item.category}">Category</td>
-                        <td th:text="${item.count}">0</td>
-                        <td>
-                            <div class="progress-container">
-                                <div class="progress-bar-bg">
-                                    <div class="progress-bar-fill"
-                                         th:style="'width: ' + ${item.percentage} + '%'"></div>
-                                </div>
-                                <span th:text="${item.percentage} + '%'">0%</span>
+        <div class="table-card" style="margin-bottom: 2rem;">
+            <h2 style="margin-bottom: 1.5rem; font-size: 1.15rem; color: #1f2937;">Complaints by Category</h2>
+            <table class="modern-table">
+                <thead>
+                <tr>
+                    <th>CATEGORY</th>
+                    <th>COUNT</th>
+                    <th>PERCENTAGE</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${complaintsByCategory}">
+                    <td th:text="${item.category}">Category</td>
+                    <td th:text="${item.count}">0</td>
+                    <td>
+                        <div class="progress-container">
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" th:style="'width: ' + ${item.percentage} + '%'"></div>
                             </div>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
+                            <span class="progress-text" th:text="${item.percentage} + '%'">0%</span>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
         </div>
 
-        <!-- User Distribution -->
-        <div class="dashboard-section" style="margin-bottom: 2rem;">
-            <h2>User Distribution</h2>
-            <div class="card-grid">
-                <div th:each="item : ${userStats}" class="card">
-                    <div class="card-header">
-                        <span class="card-title" style="text-transform: capitalize;" th:text="${item.role}">Role</span>
-                    </div>
-                    <div class="card-body">
-                        <span class="report-value" style="color: #667eea;" th:text="${item.count}">0</span>
-                    </div>
+        <div class="table-card" style="margin-bottom: 2rem;">
+            <h2 style="margin-bottom: 1.5rem; font-size: 1.15rem; color: #1f2937;">User Distribution</h2>
+            <div class="report-grid">
+                <div th:each="item : ${userStats}" class="report-metric-card">
+                    <span class="report-metric-label" th:text="${item.role}">Role</span>
+                    <span class="report-metric-value" style="color: #667eea;" th:text="${item.count}">0</span>
                 </div>
             </div>
         </div>
 
-        <!-- Payment Summary -->
-        <div class="dashboard-section">
-            <h2>Payment Summary</h2>
-            <div class="card-grid">
-                <div th:each="item : ${paymentStats}" class="card">
-                    <div class="card-header">
-                        <span class="card-title" style="text-transform: capitalize;" th:text="${item.status}">Status</span>
-                    </div>
-                    <div class="card-body">
-                        <p><strong>Count:</strong> <span th:text="${item.count}">0</span></p>
-                        <!-- South African Rand (ZAR) Formatting -->
-                        <p><strong>Amount:</strong> <span th:text="${'R ' + #numbers.formatDecimal(item.amount, 1, 'COMMA', 2, 'POINT')}">R 0.00</span></p>
+        <div class="table-card">
+            <h2 style="margin-bottom: 1.5rem; font-size: 1.15rem; color: #1f2937;">Payment Summary</h2>
+            <div class="report-grid">
+                <div th:each="item : ${paymentStats}" class="report-metric-card">
+                    <span class="report-metric-label" th:text="${item.status}">Status</span>
+                    <div style="display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.5rem;">
+                        <span style="font-size: 0.85rem; color: #475569;"><strong>Count:</strong> <span th:text="${item.count}">0</span></span>
+                        <span style="font-size: 0.85rem; color: #475569;"><strong>Amount:</strong> <span th:text="${item.amount != null ? 'R ' + #numbers.formatDecimal(item.amount, 1, 'COMMA', 2, 'POINT') : 'R 0,00'}">R 0,00</span></span>
                     </div>
                 </div>
             </div>

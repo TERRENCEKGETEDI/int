@@ -10,53 +10,50 @@
 <body>
 <div layout:fragment="content">
   <main class="dashboard-content">
-    <div class="page-header">
-      <h1>Update Complaint Status</h1>
-      <a th:href="@{/provider/complaints}" class="btn btn-secondary" style="text-decoration: none;">
-        ← Back to Assigned Complaints
+
+    <div class="header-flex" style="margin-bottom: 2rem;">
+      <h1 style="font-size: 1.5rem; color: #1f2937; font-weight: 600; margin: 0;">Update Complaint Status</h1>
+      <a th:href="@{/provider/complaints}" class="btn btn-slate" style="text-decoration: none;">
+        ← Back to Tasks
       </a>
     </div>
 
     <th:block th:if="${complaint != null}">
-      <div class="detail-card" style="margin-bottom: 2rem;">
-        <div class="detail-header">
-          <h2 th:text="${complaint.title}">Complaint Title</h2>
-          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                        <span th:class="'badge ' +
-                            (${complaint.status == 'pending'} ? 'badge-warning' :
-                            (${complaint.status == 'in-progress'} ? 'badge-info' :
-                            (${complaint.status == 'resolved'} ? 'badge-success' :
-                            (${complaint.status == 'rejected'} ? 'badge-danger' : 'badge-secondary'))))"
-                              style="font-size: 1rem; padding: 0.5rem 1rem;"
-                              th:text="'Status: ' + ${complaint.status}">
-                            Status
-                        </span>
-          </div>
+      <div class="form-card" style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem;">
+          <h2 th:text="${complaint.title}" style="font-size: 1.25rem; color: #111827; margin: 0; font-weight: 700;">Complaint Title</h2>
+          <span th:class="'badge ' +
+              (${complaint.status == 'pending' || complaint.status == 'Pending'} ? 'badge-warning' :
+              (${complaint.status == 'in-progress' || complaint.status == 'In-Progress'} ? 'badge-info' :
+              (${complaint.status == 'resolved' || complaint.status == 'Resolved'} ? 'badge-success' :
+              (${complaint.status == 'rejected' || complaint.status == 'Rejected'} ? 'badge-danger' : 'badge-secondary'))))"
+                th:text="${#strings.capitalize(complaint.status)}">
+              Status
+          </span>
         </div>
 
-        <div class="detail-body">
-          <div class="detail-row">
+        <div class="detail-grid">
+          <div>
             <span class="detail-label">Category</span>
             <span class="detail-value" th:text="${complaint.category != null ? complaint.category.name : 'N/A'}">Category</span>
           </div>
-          <div class="detail-row">
+          <div>
             <span class="detail-label">Location</span>
             <span class="detail-value" th:text="${complaint.location}">Location</span>
           </div>
-          <div class="detail-row">
+          <div style="grid-column: 1 / -1;">
             <span class="detail-label">Description</span>
             <span class="detail-value" th:text="${complaint.description}">Description</span>
           </div>
-          <div class="detail-row">
+          <div style="grid-column: 1 / -1;">
             <span class="detail-label">Internal Notes</span>
             <span class="detail-value" th:text="${complaint.internalNotes ?: '-'}">-</span>
           </div>
-
         </div>
       </div>
 
       <form th:action="@{/provider/complaints/update-status/{id}(id=${complaint.complaintId})}" method="POST" class="form-card">
-        <h3 style="margin-bottom: 1.5rem;">Update Status</h3>
+        <h3 style="margin-bottom: 1.5rem; font-size: 1.15rem; color: #1f2937;">Update Status</h3>
 
         <div class="form-group">
           <label for="status">New Status</label>
@@ -78,12 +75,11 @@
           ></textarea>
         </div>
 
-        <div style="display: flex; gap: 1rem;">
-          <button type="submit" class="btn-submit">
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+          <button type="submit" class="btn btn-blue">
             Update Status
           </button>
-          <a th:href="@{/provider/complaints}" class="btn btn-secondary"
-             style="padding: 0.875rem 1.5rem; border-radius: 8px; text-decoration: none;">
+          <a th:href="@{/provider/complaints}" class="btn btn-slate" style="text-decoration: none;">
             Cancel
           </a>
         </div>
@@ -91,18 +87,18 @@
     </th:block>
 
     <th:block th:unless="${complaint != null}">
-      <div class="form-card" style="max-width: 600px; margin: 2rem auto; padding: 2rem; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-        <h2 style="margin-bottom: 1rem; color: #374151;">Select a Task to Update</h2>
-        <p style="color: #6b7280; margin-bottom: 1.5rem;">You clicked 'Update Status' from the sidebar. Please select which specific task you would like to update from the list below.</p>
+      <div class="form-card" style="max-width: 600px; margin: 0 auto;">
+        <h2 style="margin-bottom: 0.5rem; color: #1f2937; font-size: 1.25rem;">Select a Task to Update</h2>
+        <p style="color: #64748b; margin-bottom: 2rem; font-size: 0.95rem;">You clicked 'Update Status' from the sidebar. Please select which specific task you would like to update from the list below.</p>
 
         <div th:if="${#lists.isEmpty(activeTasks)}" class="empty-state">
           <p>You currently have no assigned tasks to update.</p>
         </div>
 
         <form th:if="${not #lists.isEmpty(activeTasks)}" action="#" onsubmit="window.location.href='/provider/update-status/' + document.getElementById('taskSelect').value; return false;">
-          <div class="form-group" style="margin-bottom: 1.5rem;">
-            <label for="taskSelect" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Your Assigned Tasks</label>
-            <select id="taskSelect" required style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px;">
+          <div class="form-group">
+            <label for="taskSelect">Your Assigned Tasks</label>
+            <select id="taskSelect" required>
               <option value="">-- Choose a task --</option>
               <option th:each="task : ${activeTasks}"
                       th:value="${task.complaintId}"
@@ -111,7 +107,7 @@
             </select>
           </div>
 
-          <button type="submit" class="btn btn-primary" style="background: #667eea; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 6px; cursor: pointer; width: 100%; font-size: 1rem;">
+          <button type="submit" class="btn btn-blue" style="width: 100%; margin-top: 1rem;">
             Proceed to Update Form
           </button>
         </form>
